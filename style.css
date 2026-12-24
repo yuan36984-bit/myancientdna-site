@@ -992,3 +992,17 @@ color: var(--color-muted);
 .quiz-entry-card { padding: 28px 24px; }
 .quiz-entry-visual { display: none; }
 }
+
+/* Calculator prominence (2026-12-24) */
+nav.main-nav a.nav-calculator {
+background: var(--color-accent-dark);
+color: #fff;
+font-weight: 700;
+padding: 7px 14px;
+border-radius: 999px;
+border-bottom: none;
+}
+nav.main-nav a.nav-calculator:hover { background: var(--color-accent); color: #fff; border-bottom-color: transparent; }
+.cta-button.cta-big { font-size: 1.05rem; padding: 15px 28px; border-radius: 8px; }
+.hero .hero-free-note { font-size: 0.9rem; color: var(--color-muted); margin-top: 12px; font-weight: 600; }
+footer.site-footer .footer-tools { margin-bottom: 0.9em; }
