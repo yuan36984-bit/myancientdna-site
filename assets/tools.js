@@ -1,0 +1,442 @@
+/* MyAncientDNA free tools. All computation happens in the visitor's browser;
+   nothing is uploaded. Data: Global25 four-source national averages
+   (WHG / Barcin Neolithic / Yamnaya Samara / Ganj Dareh Neolithic) as
+   published in exploreyourdna.com's 40-country table. English and Scottish
+   share the UK average in this model. Percentages are educational estimates
+   from population averages, not personal DNA results. */
+(function () {
+"use strict";
+
+/* v = [Western hunter-gatherers, Anatolian first farmers,
+        Bronze Age steppe herders, Iranian Neolithic (Zagros)] in % */
+var ANCESTRIES = [
+  { id: "german",   name: "German",   v: [13.3, 40.2, 46.4, 0] },
+  { id: "irish",    name: "Irish",    v: [14.0, 36.0, 50.1, 0] },
+  { id: "italian",  name: "Italian",  v: [3.4, 61.8, 30.4, 4.5] },
+  { id: "french",   name: "French",   v: [12.0, 48.6, 39.4, 0] },
+  { id: "english",  name: "English",  v: [14.2, 38.7, 47.0, 0], note: "UK average" },
+  { id: "scottish", name: "Scottish", v: [14.2, 38.7, 47.0, 0], note: "UK average" },
+  { id: "polish",   name: "Polish",   v: [16.1, 33.0, 50.9, 0] },
+  { id: "greek",    name: "Greek",    v: [0.7, 60.6, 30.9, 7.9] }
+];
+
+var COMPONENTS = [
+  { id: "whg", name: "Western hunter-gatherers", era: "Mesolithic · before 6500 BCE",
+    blurb: "Ice Age survivors who hunted and fished across Europe long before farming — Cheddar Man's people." },
+  { id: "farmer", name: "Anatolian first farmers", era: "Neolithic · from ~6500 BCE",
+    blurb: "Farmers from north-western Anatolia who brought wheat, sheep, cattle and pottery into Europe." },
+  { id: "steppe", name: "Bronze Age steppe herders", era: "Bronze Age · from ~3000 BCE",
+    blurb: "Yamnaya-related pastoralists from the grasslands north of the Black Sea — likely carriers of Indo-European languages." },
+  { id: "zagros", name: "Iranian Neolithic (Zagros)", era: "Neolithic · south-east Europe",
+    blurb: "A Near Eastern layer strongest in Greece and southern Italy, from farmers related to those of the Zagros mountains." }
+];
+
+var POPS = [
+  { comp: 2, era: "Bronze Age · 3300–1200 BCE", name: "Bronze Age Steppe",
+    text: "Yamnaya and Corded Ware herders. If this is your biggest layer, roughly half your ancestry arrived with horses, wagons and a new language family about 5,000 years ago.",
+    href: "/bronze-age-steppe-dna", link: "Read the steppe guide →" },
+  { comp: 1, era: "Neolithic → Imperial Rome", name: "First Farmers to Imperial Roman",
+    text: "A farmer-heavy profile points south: Neolithic villages first, then the cosmopolitan cities of the Roman world layered on top.",
+    href: "/early-european-farmer-dna", link: "Read the early farmer guide →" },
+  { comp: 0, era: "Mesolithic · 8000–4000 BCE", name: "Mesolithic Hunter-Gatherers",
+    text: "The oldest layer in Europe. It survives strongest around the Baltic and Atlantic coasts — everywhere else it was diluted by farmers and herders.",
+    href: "/hunter-gatherer-dna", link: "Read the hunter-gatherer guide →" }
+];
+
+var HAPS = {
+  "R1B": { name: "R1b", kind: "Y-DNA · paternal line", origin: "Western Asia / eastern Europe",
+    age: "Root ~16,000 years ago; the big expansion ~5,000 years ago",
+    route: ["Pontic-Caspian steppe", "Central Europe", "Atlantic coast & Britain"],
+    today: "The most common father line in western Europe — highest in Ireland, Wales and the Basque Country.",
+    note: "Most European R1b today descends from Bronze Age steppe herders (R1b-M269 and its branches), who largely replaced earlier male lines in Britain and Iberia.",
+    href: "/haplogroup-r1b-origins" },
+  "R1A": { name: "R1a", kind: "Y-DNA · paternal line", origin: "Eastern Europe / Central Asia",
+    age: "Root ~18,000 years ago; expansion from ~5,000 years ago",
+    route: ["Pontic-Caspian steppe", "Eastern & northern Europe", "Central and South Asia"],
+    today: "Dominant in Poland and much of eastern Europe; also common across South Asia.",
+    note: "R1a spread with Corded Ware and later Indo-Iranian movements — the eastern counterpart to R1b's western sweep.",
+    href: "/haplogroup-r1a-origins" },
+  "I1": { name: "I1", kind: "Y-DNA · paternal line", origin: "Scandinavia",
+    age: "Bottleneck, then rapid expansion in the Bronze Age (~4,000 years ago)",
+    route: ["Southern Scandinavia", "Northern Europe", "Viking-Age settlements abroad"],
+    today: "Reaches its highest frequencies in Norway and Sweden; a classic Norse-associated line.",
+    note: "I1 descends from a very small founding population — nearly all living carriers share one Bronze Age ancestor.",
+    href: "/haplogroup-i1-origins" },
+  "I2": { name: "I2", kind: "Y-DNA · paternal line", origin: "Mesolithic Europe",
+    age: "~25,000+ years ago, among Ice Age hunter-gatherers",
+    route: ["Ice Age refuges", "Balkans & Sardinia pockets", "Scattered across Europe"],
+    today: "Most frequent in the western Balkans and Sardinia; a survivor of Europe's first peoples.",
+    note: "I2 was carried by western hunter-gatherers before farming arrived, then diluted almost everywhere by later migrations." },
+  "G2A": { name: "G2a", kind: "Y-DNA · paternal line", origin: "Anatolia / Caucasus region",
+    age: "Spread into Europe with farming, from ~8,000 years ago",
+    route: ["Anatolia", "South-east Europe", "Across Neolithic Europe"],
+    today: "Now uncommon in most of Europe; strongest in the Caucasus, with pockets in Sardinia and the Alps. Ötzi the Iceman carried it.",
+    note: "G2a was the signature father line of Europe's first farmers — before steppe herders replaced most of it." },
+  "J2": { name: "J2", kind: "Y-DNA · paternal line", origin: "Near East / Caucasus",
+    age: "Spread with farming and later Bronze Age movements, from ~8,000 years ago",
+    route: ["Fertile Crescent & Caucasus", "Anatolia and the Aegean", "Italy, Greece, Mediterranean"],
+    today: "Common around the Mediterranean — Greece, Italy, Turkey — and in the Caucasus.",
+    note: "J2 arrived in Europe in several waves, from Neolithic farmers to Bronze Age and classical-era movements.",
+    href: "/haplogroup-j2-origins" },
+  "E1B1B": { name: "E1b1b", kind: "Y-DNA · paternal line", origin: "North-east Africa / Levant",
+    age: "Entered Europe from ~8,000 years ago, in several waves",
+    route: ["North-east Africa & Levant", "Balkans", "Southern Europe"],
+    today: "Most frequent in the Balkans (especially among Albanians and Greeks) and parts of Iberia and Italy.",
+    note: "One of the few major European father lines with deep African roots, arriving via the Levant and Mediterranean.",
+    href: "/haplogroup-e-m35-origins" },
+  "N": { name: "N", kind: "Y-DNA · paternal line", origin: "Siberia",
+    age: "Reached north-east Europe ~3,500+ years ago",
+    route: ["Siberia", "Ural region", "Finland, Baltic, northern Russia"],
+    today: "The dominant father line in Finland and common across the Baltic and northern Russia.",
+    note: "N tracks the westward spread of Uralic-speaking peoples — the same movement behind Finnish and Estonian languages." },
+  "O": { name: "O-M175", kind: "Y-DNA · paternal line", origin: "East Asia",
+    age: "Root ~30,000 years ago; major branches expanded with farming ~8,000 years ago",
+    route: ["East Asia", "Yellow & Yangtze river farming cultures", "Across East and South-East Asia"],
+    today: "Carried by the majority of men in China and common throughout East and South-East Asia.",
+    note: "O is the great East Asian father line — its sub-branches (O1, O2) map closely onto Neolithic farming expansions." },
+  "Q": { name: "Q", kind: "Y-DNA · paternal line", origin: "Siberia / Central Asia",
+    age: "~25,000 years ago; crossed to the Americas ~15,000+ years ago",
+    route: ["Siberia", "Beringia", "The Americas"],
+    today: "The founding father line of most Native American peoples; also found at low frequency across Siberia and Central Asia.",
+    note: "Q is R's brother lineage — one went west into Europe, the other east across the Bering land bridge." },
+  "H": { name: "H", kind: "mtDNA · maternal line", origin: "Near East",
+    age: "~25,000–30,000 years ago",
+    route: ["Near East", "Post-glacial expansion into Europe", "Across Europe"],
+    today: "The most common mother line in Europe — roughly 40% of Europeans carry it.",
+    note: "H expanded after the last Ice Age and again with farming; sub-branches like H1 and H3 are especially western European.",
+    href: "/haplogroup-h-mtdna-origins" },
+  "U5": { name: "U5", kind: "mtDNA · maternal line", origin: "Paleolithic Europe",
+    age: "~30,000+ years ago — among Europe's oldest lineages",
+    route: ["Ice Age Europe", "Mesolithic hunter-gatherers", "Northern & eastern pockets"],
+    today: "Uncommon overall, but relatively frequent among the Sámi, Finns and around the Baltic.",
+    note: "U5 was the signature mother line of Mesolithic hunter-gatherers — Cheddar Man carried a U5 branch." }
+};
+var HAP_ORDER = ["R1B", "R1A", "I1", "I2", "G2A", "J2", "E1B1B", "N", "O", "Q", "H", "U5"];
+var ALIASES = { "M343": "R1B", "M269": "R1B", "R-M269": "R1B", "M420": "R1A",
+  "M175": "O", "O-M175": "O", "E-M78": "E1B1B", "M253": "I1", "M223": "I2",
+  "M201": "G2A", "M172": "J2", "M231": "N", "M242": "Q" };
+
+/* ---- pure helpers (also unit-tested under node) ---- */
+function computeLayers(mix) {
+  var total = 0, i, j;
+  for (i = 0; i < ANCESTRIES.length; i++) total += mix[ANCESTRIES[i].id] || 0;
+  var comp = [0, 0, 0, 0], parts = [];
+  if (total > 0) {
+    for (i = 0; i < ANCESTRIES.length; i++) {
+      var w = (mix[ANCESTRIES[i].id] || 0) / total;
+      if (w > 0) parts.push({ name: ANCESTRIES[i].name, pct: Math.round(w * 100) });
+      for (j = 0; j < 4; j++) comp[j] += w * ANCESTRIES[i].v[j];
+    }
+  }
+  return { total: total, comp: comp, parts: parts };
+}
+function fmtPct(x) { return (x < 10 ? x.toFixed(1) : String(Math.round(x))) + "%"; }
+function lookupHap(raw) {
+  var q = String(raw || "").toUpperCase().replace(/\s+/g, "");
+  if (!q) return null;
+  if (ALIASES[q]) return ALIASES[q];
+  if (HAPS[q]) return q;
+  var best = null;
+  HAP_ORDER.forEach(function (k) {
+    if (q.indexOf(k) === 0 && (!best || k.length > best.length)) best = k;
+  });
+  return best;
+}
+function recommend(a) {
+  if (a.goal === "line") return { name: "FamilyTreeDNA",
+    why: "For one deep paternal or maternal line, nothing else comes close: dedicated Y-DNA and mtDNA tests that resolve your haplogroup to a recent sub-branch, with surname and haplogroup projects run by specialists.",
+    also: "Runner-up: 23andMe includes a basic haplogroup with its standard kit if you also want ancestry and traits." };
+  if (a.goal === "health") return { name: "23andMe",
+    why: "Health and trait reporting is 23andMe's home turf, and its ancestry breakdown plus haplogroups come in the same kit. Check which reports are available in your country before ordering.",
+    also: "Runner-up: MyHeritage if ancient-origins depth matters more than health reports." };
+  if (a.goal === "family") return { name: "AncestryDNA",
+    why: "The largest match database and the deepest genealogy records make AncestryDNA the strongest choice for building a family tree and finding relatives.",
+    also: "Runner-up: MyHeritage — strong European records and matches, plus the ancient-origins layer Ancestry doesn't offer." };
+  if (a.region === "british" && a.budget !== "sub") return { name: "LivingDNA",
+    why: "LivingDNA's sub-regional British & Irish breakdown is the most detailed available, and it includes haplogroups in the standard kit.",
+    also: "Runner-up: MyHeritage Ancient Origins for the deeper-time picture behind those regions." };
+  var r = { name: "MyHeritage (Ancient Origins)",
+    why: "It's currently the only mainstream service that compares your DNA directly to ancient archaeological populations — 150+ groups across 10,000 years — which is exactly the layer this site is about.",
+    also: a.tested === "yes"
+      ? "Good news: you can upload raw data from most other kits instead of buying a new one — check the current upload terms, as the ancient-origins panel sits behind a subscription tier."
+      : "Note: the ancient-origins panel sits behind a subscription tier, so budget for that on top of the kit." };
+  if (a.budget === "cheap" && a.goal === "ancient")
+    r.also += " On a tight budget, start with the free calculator and test when kits go on sale — they discount heavily several times a year.";
+  return r;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { ANCESTRIES: ANCESTRIES, COMPONENTS: COMPONENTS, HAPS: HAPS,
+    computeLayers: computeLayers, lookupHap: lookupHap, recommend: recommend, fmtPct: fmtPct };
+  return;
+}
+
+/* ---- browser wiring ---- */
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) {
+  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+var toastTimer = null;
+function toast(msg) {
+  var t = el("toast"); if (!t) return;
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+
+/* Calculator + paid report */
+var currentHapKey = "R1B";
+function initCalculator() {
+  var grid = el("sliderGrid"); if (!grid) return;
+  var mix = { german: 50, irish: 30, italian: 20 };
+  ANCESTRIES.forEach(function (a) {
+    var row = document.createElement("div"); row.className = "slider-row";
+    var label = a.name + (a.note ? "*" : "");
+    row.innerHTML = '<label for="sl-' + a.id + '"><span>' + label +
+      '</span><output id="out-' + a.id + '">0%</output></label>' +
+      '<input type="range" id="sl-' + a.id + '" min="0" max="100" step="5" value="' +
+      (mix[a.id] || 0) + '">';
+    grid.appendChild(row);
+    row.querySelector("input").addEventListener("input", function (e) {
+      mix[a.id] = Number(e.target.value); render();
+    });
+  });
+  function setMix(m) {
+    mix = {};
+    ANCESTRIES.forEach(function (a) {
+      mix[a.id] = m[a.id] || 0;
+      el("sl-" + a.id).value = mix[a.id];
+    });
+    render();
+  }
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-preset");
+      if (p === "demo") setMix({ german: 50, irish: 30, italian: 20 });
+      else if (p === "irish") setMix({ irish: 100 });
+      else if (p === "med") setMix({ italian: 50, greek: 30, french: 20 });
+      else setMix({});
+    });
+  });
+  var nameInput = el("coverName");
+  if (nameInput) nameInput.addEventListener("input", render);
+  var hapInput = el("reportHap");
+  if (hapInput) hapInput.addEventListener("input", function () {
+    var k = lookupHap(hapInput.value);
+    if (k) currentHapKey = k;
+    render();
+  });
+
+  function barHTML(comp) {
+    return COMPONENTS.map(function (c, i) {
+      return '<div class="layer-seg seg-' + c.id + '" data-w="' + comp[i].toFixed(2) + '"></div>';
+    }).join("");
+  }
+  function applyBar(container) {
+    container.querySelectorAll(".layer-seg").forEach(function (s) {
+      s.style.width = s.getAttribute("data-w") + "%";
+    });
+  }
+  function rowsHTML(comp, sorted) {
+    var idx = [0, 1, 2, 3];
+    if (sorted) idx.sort(function (x, y) { return comp[y] - comp[x]; });
+    return idx.filter(function (i) { return comp[i] >= 0.5; }).map(function (i) {
+      var c = COMPONENTS[i];
+      return '<div class="layer-row"><span class="layer-dot dot-' + c.id + '"></span>' +
+        '<span><span class="layer-name">' + c.name + '</span> ' +
+        '<span class="layer-era">' + c.era + '</span><br>' + c.blurb + '</span>' +
+        '<span class="layer-pct">' + fmtPct(comp[i]) + "</span></div>";
+    }).join("");
+  }
+
+  function render() {
+    ANCESTRIES.forEach(function (a) {
+      el("out-" + a.id).textContent = (mix[a.id] || 0) + "%";
+    });
+    var r = computeLayers(mix);
+    var verdict = el("verdict"), note = el("totalNote");
+    if (r.total === 0) {
+      verdict.textContent = "Your ancient breakdown will appear here.";
+      note.textContent = "Move a slider, or try a preset above.";
+      el("layerBar").innerHTML = ""; el("layerRows").innerHTML = "";
+      el("popCards").innerHTML = "";
+    } else {
+      var top = r.comp.indexOf(Math.max.apply(null, r.comp));
+      verdict.textContent = "Largest layer: " + COMPONENTS[top].name.toLowerCase() +
+        " — " + Math.round(r.comp[top]) + "% of this mix traces to " +
+        COMPONENTS[top].era.split("·")[0].trim().toLowerCase() + " peoples.";
+      note.textContent = "Your sliders add up to " + r.total +
+        "% — re-balanced to 100% for the result. * English and Scottish use the UK average in this model.";
+      el("layerBar").innerHTML = barHTML(r.comp); applyBar(el("layerBar"));
+      el("layerRows").innerHTML = rowsHTML(r.comp, true);
+      var pops = POPS.slice().sort(function (x, y) { return r.comp[y.comp] - r.comp[x.comp]; });
+      el("popCards").innerHTML = pops.map(function (p) {
+        return '<div class="card"><h3>' + p.name + "</h3><p><strong>" +
+          Math.round(r.comp[p.comp]) + "% of your mix</strong> · " + p.era + "</p><p>" +
+          p.text + '</p><a href="' + p.href + '">' + p.link + "</a></div>";
+      }).join("");
+    }
+    renderReport(r);
+    window.__mix = mix; window.__result = r;
+  }
+
+  function renderReport(r) {
+    var title = el("reportTitle"); if (!title) return;
+    var name = nameInput && nameInput.value.trim();
+    var hap = HAPS[currentHapKey];
+    title.textContent = name || "Your ancient layers";
+    el("reportSub").textContent = "Ancient Ancestry Report · including your " + hap.name +
+      " haplogroup chapter · educational estimate, not a DNA test.";
+    if (r.total === 0) {
+      el("reportMix").textContent = "No mix selected yet — set your modern ancestry in the calculator above and this cover builds itself.";
+      el("reportBar").innerHTML = ""; el("reportRows").innerHTML = "";
+      el("checkoutMix").textContent = "";
+      return;
+    }
+    var mixLine = r.parts.map(function (p) { return p.pct + "% " + p.name; }).join(" · ");
+    el("reportMix").textContent = mixLine;
+    el("reportBar").innerHTML = barHTML(r.comp); applyBar(el("reportBar"));
+    el("reportRows").innerHTML = rowsHTML(r.comp, false);
+    el("checkoutMix").textContent = "At checkout you'll confirm this mix: " + mixLine +
+      " and haplogroup " + hap.name +
+      ". Change the sliders or the haplogroup above and the preview follows.";
+  }
+
+  var copyBtn = el("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function () {
+    var r = window.__result;
+    if (!r || r.total === 0) { toast("Set your mix first"); return; }
+    var lines = ["My ancient ancestry estimate (educational, from population averages):",
+      "Modern mix: " + r.parts.map(function (p) { return p.pct + "% " + p.name; }).join(", ")];
+    COMPONENTS.forEach(function (c, i) {
+      if (r.comp[i] >= 0.5) lines.push("• " + c.name + ": " + Math.round(r.comp[i]) + "%");
+    });
+    lines.push("Try it: Ancient Ancestry Calculator at myancientdna.com — no DNA upload, no sign-up.");
+    var text = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast("Result copied — paste it anywhere");
+      }, function () { toast("Copy failed — select the result text manually"); });
+    } else toast("Copy not supported in this browser");
+  });
+
+  var sampleBtn = el("sampleBtn");
+  if (sampleBtn) sampleBtn.addEventListener("click", function () {
+    var r = window.__result;
+    if (!r || r.total === 0) {
+      el("calculator").scrollIntoView({ behavior: "smooth" });
+      toast("Set your mix first");
+      return;
+    }
+    var name = (nameInput && nameInput.value.trim()) || "Your ancient layers";
+    var hap = HAPS[currentHapKey];
+    var colors = ["#4a7a5c", "#c98a2d", "#9c3d2e", "#5b5f97"];
+    var bar = COMPONENTS.map(function (c, i) {
+      return '<div style="width:' + r.comp[i].toFixed(2) + "%;background:" + colors[i] + '"></div>';
+    }).join("");
+    var idx = [0, 1, 2, 3].sort(function (x, y) { return r.comp[y] - r.comp[x]; });
+    var layers = idx.filter(function (i) { return r.comp[i] >= 0.5; }).map(function (i) {
+      return "<p><strong>" + COMPONENTS[i].name + " — " + fmtPct(r.comp[i]) + "</strong> (" +
+        COMPONENTS[i].era + ")<br>" + COMPONENTS[i].blurb + "</p>";
+    }).join("");
+    var pops = POPS.slice().sort(function (x, y) { return r.comp[y.comp] - r.comp[x.comp]; })
+      .map(function (p) {
+        return "<p><strong>" + p.name + " — " + Math.round(r.comp[p.comp]) +
+          "% of your mix</strong> (" + p.era + ")<br>" + p.text +
+          ' <a href="https://myancientdna.com' + p.href + '">' + p.link + "</a></p>";
+      }).join("");
+    var html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\">" +
+      "<title>Sample Ancient Ancestry Report — MyAncientDNA</title>" +
+      "<style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#17122b}" +
+      ".bar{display:flex;height:30px;border-radius:8px;overflow:hidden}.kicker{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#56516c}</style></head><body>" +
+      '<p class="kicker">MyAncientDNA · Ancient Ancestry Report · Sample</p><h1>' + esc(name) + "</h1>" +
+      "<p>Modern mix: " + esc(r.parts.map(function (p) { return p.pct + "% " + p.name; }).join(" · ")) + "</p>" +
+      '<div class="bar">' + bar + "</div>" +
+      "<p><em>Educational estimate — not a DNA test. Built from the ancestry mix you entered and published population averages; it does not analyse your DNA. The full $9.99 report adds country-by-country pages, a printable family poster, and a method &amp; sources chapter.</em></p>" +
+      "<h2>Chapter 1 · Your ancient layers</h2>" + layers +
+      "<h2>Chapter 2 · Your 10,000-year timeline</h2>" +
+      "<p>~8000 BCE · Hunter-gatherers — Mesolithic bands across Europe after the Ice Age.<br>" +
+      "~6500 BCE · First farmers — Anatolian farmers reach south-east Europe with wheat, sheep and pottery.<br>" +
+      "~3000 BCE · Steppe herders — Yamnaya-related pastoralists sweep in from the Pontic-Caspian steppe.<br>" +
+      "Today · Your mix — modern nations are recent labels on a very old blend.</p>" +
+      "<h2>Chapter 3 · Closest ancient populations</h2>" + pops +
+      "<h2>Chapter 4 · Your haplogroup: " + hap.name + "</h2>" +
+      "<p>" + hap.kind + ". Origin: " + hap.origin + ". Age: " + hap.age + ".<br>Route: " +
+      hap.route.join(" → ") + ".<br>Today: " + hap.today + "<br>" + hap.note + "</p>" +
+      "<p>One haplogroup is a single direct line — a thread in the tapestry, not the whole cloth. It says nothing about the rest of your ancestry.</p>" +
+      "<p><small>MyAncientDNA.com is an independent educational resource, not affiliated with MyHeritage, Ancestry, or 23andMe. Model: Global25 four-source national averages (WHG / Barcin Neolithic / Yamnaya Samara / Ganj Dareh Neolithic), blended by your chosen mix.</small></p>" +
+      "</body></html>";
+    var blob = new Blob([html], { type: "text/html" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "myancientdna-sample-report.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast("Sample report downloaded");
+  });
+
+  render();
+}
+
+/* Haplogroup lookup */
+function initHaplogroup() {
+  var input = el("hapInput"); if (!input) return;
+  var chips = el("hapChips");
+  HAP_ORDER.forEach(function (k) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = HAPS[k].name;
+    b.setAttribute("data-hap", k);
+    b.addEventListener("click", function () { input.value = HAPS[k].name; show(k); });
+    chips.appendChild(b);
+  });
+  function show(key) {
+    var box = el("hapResult");
+    chips.querySelectorAll(".chip").forEach(function (c) {
+      c.classList.toggle("active", c.getAttribute("data-hap") === key);
+    });
+    if (!key) {
+      box.innerHTML = "<h2>Not in the library yet</h2><p>We cover 12 common haplogroups so far. " +
+        "Try the first part of your sub-branch (for example R1b, H or O-M175), or tap one above.</p>";
+      return;
+    }
+    var h = HAPS[key];
+    box.innerHTML = "<h2>" + h.name + "</h2><p class=\"tool-note\">" + h.kind + "</p>" +
+      '<div class="hap-facts">' +
+      '<div class="hap-fact"><strong>Origin</strong>' + h.origin + "</div>" +
+      '<div class="hap-fact"><strong>Age</strong>' + h.age + "</div>" +
+      '<div class="hap-fact"><strong>Where it is today</strong>' + h.today + "</div></div>" +
+      '<p class="route-line">' + h.route.join(" → ") + "</p><p>" + h.note + "</p>" +
+      (h.href ? '<p><a href="' + h.href + '">Read the full ' + h.name + " guide →</a></p>" : "") +
+      "<p class=\"tool-note\">One haplogroup is a single direct line — your father's father's line, or your mother's mother's — " +
+      "not a percentage of your whole ancestry. Ages are approximate and debated; treat them as orders of magnitude, not birthdays.</p>";
+  }
+  input.addEventListener("input", function () {
+    if (input.value.trim()) show(lookupHap(input.value));
+  });
+  show("R1B");
+}
+
+/* Which DNA test quiz */
+function initQuiz() {
+  var form = el("quizForm"); if (!form) return;
+  form.addEventListener("change", function () {
+    var a = {};
+    ["goal", "tested", "budget", "region"].forEach(function (n) {
+      var checked = form.querySelector('input[name="' + n + '"]:checked');
+      a[n] = checked ? checked.value : null;
+    });
+    var box = el("quizResult");
+    if (!a.goal || !a.tested || !a.budget || !a.region) { box.classList.add("hidden"); return; }
+    var r = recommend(a);
+    box.innerHTML = "<h2>Our pick for you: " + r.name + "</h2><p>" + r.why + "</p><p>" + r.also + "</p>" +
+      "<p>Before you buy: read the <a href=\"/dna-ancestry-comparison\">side-by-side comparison</a> and check " +
+      "current prices and regional availability on the provider's own site — both change often.</p>" +
+      "<p><a href=\"/ancient-origins-hub-guide\">Where ancient-origins results live in your account →</a></p>";
+    box.classList.remove("hidden");
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  initCalculator(); initHaplogroup(); initQuiz();
+});
+})();

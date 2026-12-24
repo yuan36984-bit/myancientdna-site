@@ -1,0 +1,65 @@
+/* MyAncientDNA free tools — calculator, haplogroup lookup, which-test quiz.
+   Loaded only on tool pages (CSP: style-src 'self', no inline styles). */
+.tool-badges { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 1.4em; font-family:"Helvetica Neue",Arial,sans-serif; }
+.tool-badge { font-size:.8rem; font-weight:700; padding:5px 12px; border-radius:999px; background:var(--color-accent-2-light); color:var(--color-accent-2-dark); }
+.tool-panel { border:1px solid var(--color-border); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:26px 28px; margin:0 0 2em; background:var(--color-card); }
+.tool-panel h2 { margin-top:0; }
+.preset-row { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 1.2em; font-family:"Helvetica Neue",Arial,sans-serif; }
+.preset-btn, .tool-btn { font:inherit; font-size:.88rem; font-weight:600; cursor:pointer; border:1px solid var(--color-border); background:#fff; color:var(--color-text); border-radius:999px; padding:8px 16px; }
+.preset-btn:hover, .tool-btn:hover { border-color:var(--color-accent-2); color:var(--color-accent-2-dark); }
+.slider-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 36px; font-family:"Helvetica Neue",Arial,sans-serif; }
+.slider-row label { display:flex; justify-content:space-between; font-size:.92rem; font-weight:600; margin-bottom:2px; }
+.slider-row output { color:var(--color-accent-dark); font-weight:700; }
+.slider-row input[type="range"] { width:100%; accent-color:var(--color-accent); }
+.slider-note, .tool-note { font-size:.88rem; color:var(--color-muted); }
+.layer-bar { display:flex; height:34px; border-radius:8px; overflow:hidden; margin:1em 0 .6em; border:1px solid var(--color-border); }
+.layer-seg { height:100%; min-width:0; transition:width .35s var(--ease); }
+.seg-whg { background:#4a7a5c; } .seg-farmer { background:#c98a2d; }
+.seg-steppe { background:#9c3d2e; } .seg-zagros { background:#5b5f97; }
+.layer-rows { font-family:"Helvetica Neue",Arial,sans-serif; margin:0 0 1em; }
+.layer-row { display:flex; align-items:baseline; gap:10px; padding:9px 0; border-bottom:1px solid var(--color-border); }
+.layer-dot { width:12px; height:12px; border-radius:3px; flex:none; align-self:center; }
+.dot-whg { background:#4a7a5c; } .dot-farmer { background:#c98a2d; }
+.dot-steppe { background:#9c3d2e; } .dot-zagros { background:#5b5f97; }
+.layer-name { font-weight:700; }
+.layer-era { color:var(--color-muted); font-size:.85rem; }
+.layer-pct { margin-left:auto; font-weight:700; font-size:1.05rem; }
+.verdict { font-size:1.05rem; font-weight:600; }
+.timeline { position:relative; margin:1.6em 0 2em; padding-top:26px; border-top:3px solid var(--color-border); display:grid; grid-template-columns:repeat(4,1fr); gap:16px; font-family:"Helvetica Neue",Arial,sans-serif; }
+.timeline-item { position:relative; font-size:.86rem; color:var(--color-muted); }
+.timeline-item::before { content:""; position:absolute; top:-35px; left:0; width:14px; height:14px; border-radius:50%; background:var(--color-accent); border:3px solid #fff; box-shadow:var(--shadow-sm); }
+.timeline-item strong { display:block; color:var(--color-text); font-size:.92rem; }
+.report-preview { border:1px solid var(--color-border); border-radius:var(--radius); padding:22px 24px; background:#fdfaff; margin:0 0 1.2em; }
+.report-kicker { font-family:"Helvetica Neue",Arial,sans-serif; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; color:var(--color-muted); margin:0 0 .4em; }
+.report-title { font-size:1.5rem; margin:0 0 .2em; }
+.locked-chapters { font-family:"Helvetica Neue",Arial,sans-serif; font-size:.9rem; color:var(--color-muted); padding-left:1.2em; }
+.price-line { font-family:"Helvetica Neue",Arial,sans-serif; font-size:1.15rem; font-weight:700; }
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin:0 0 1.6em; }
+.compare-box { border:1px solid var(--color-border); border-radius:var(--radius); padding:20px 22px; }
+.compare-box h3 { margin-top:0; }
+.tool-input { font:inherit; font-family:"Helvetica Neue",Arial,sans-serif; width:100%; max-width:420px; padding:10px 14px; border:1px solid var(--color-border); border-radius:8px; margin:0 0 .8em; }
+.chip-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 1.2em; font-family:"Helvetica Neue",Arial,sans-serif; }
+.chip { font:inherit; font-size:.85rem; font-weight:600; cursor:pointer; border:1px solid var(--color-border); background:#fff; border-radius:999px; padding:6px 14px; }
+.chip:hover, .chip.active { background:var(--color-accent-2-light); color:var(--color-accent-2-dark); border-color:var(--color-accent-2); }
+.hap-facts { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; font-family:"Helvetica Neue",Arial,sans-serif; margin:1em 0; }
+.hap-fact { border:1px solid var(--color-border); border-radius:var(--radius); padding:14px 16px; font-size:.9rem; }
+.hap-fact strong { display:block; font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--color-muted); margin-bottom:4px; }
+.route-line { font-family:"Helvetica Neue",Arial,sans-serif; font-weight:600; }
+.quiz-q { border:1px solid var(--color-border); border-radius:var(--radius); padding:20px 24px; margin:0 0 1.2em; }
+.quiz-q legend, .quiz-q h3 { font-weight:700; margin-top:0; }
+.quiz-q label { display:block; padding:7px 0; cursor:pointer; font-family:"Helvetica Neue",Arial,sans-serif; font-size:.95rem; }
+.quiz-result { border:2px solid var(--color-accent-2); border-radius:var(--radius); padding:24px 28px; margin:0 0 2em; background:var(--color-accent-2-light); }
+.quiz-result h2 { margin-top:0; }
+.hidden { display:none; }
+.data-table { width:100%; border-collapse:collapse; font-family:"Helvetica Neue",Arial,sans-serif; font-size:.9rem; margin:0 0 1.6em; }
+.data-table th, .data-table td { border-bottom:1px solid var(--color-border); padding:8px 10px; text-align:right; }
+.data-table th:first-child, .data-table td:first-child { text-align:left; }
+.tools-entry { margin:0 0 2.4em; }
+.tool-card-main { border:2px solid var(--color-accent); }
+.toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--color-ink); color:#fff; font-family:"Helvetica Neue",Arial,sans-serif; font-size:.9rem; padding:10px 20px; border-radius:999px; box-shadow:var(--shadow-lg); opacity:0; pointer-events:none; transition:opacity .25s var(--ease); z-index:200; }
+.toast.show { opacity:1; }
+@media (max-width:720px) {
+  .slider-grid, .compare-grid, .hap-facts { grid-template-columns:1fr; }
+  .timeline { grid-template-columns:1fr 1fr; }
+  .tool-panel { padding:20px 18px; }
+}
