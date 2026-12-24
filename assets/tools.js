@@ -165,16 +165,133 @@ function recommend(a) {
   return r;
 }
 
+
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+/* Parse a free-text mix like "German 50%, Irish 30%, Italian 20%"
+   (or "50% German, 30 Irish") into {german:50,...}. Returns null if empty. */
+function parseMixText(text) {
+  if (!text) return null;
+  var mix = {}, found = false;
+  String(text).split(/[,;\/+]/).forEach(function (part) {
+    var num = part.match(/(\d+(?:\.\d+)?)/);
+    if (!num) return;
+    var lower = part.toLowerCase();
+    ANCESTRIES.forEach(function (a) {
+      if (lower.indexOf(a.name.toLowerCase()) !== -1 || lower.indexOf(a.id) !== -1) {
+        mix[a.id] = Number(num[1]); found = true;
+      }
+    });
+  });
+  return found ? mix : null;
+}
+
+var COUNTRY_GUIDES = { german: "/german-dna-ancestry", irish: "/irish-dna-ancestry",
+  italian: "/italian-dna-ancestry", french: "/french-dna-ancestry",
+  english: "/english-dna-ancestry", scottish: "/scottish-dna-ancestry",
+  polish: "/polish-dna-ancestry", greek: "/greek-dna-ancestry" };
+var LAYER_COLORS = ["#4a7a5c", "#c98a2d", "#9c3d2e", "#5b5f97"];
+
+/* Full report as a standalone printable HTML document (also used for the
+   in-page unlocked view and the free sample, with sample=true). */
+function buildReportHTML(input, opts) {
+  opts = opts || {};
+  var r = computeLayers(input.mix || {});
+  var name = (input.coverName || "").trim() || "Your ancient layers";
+  var hapKey = input.haplogroup ? lookupHap(input.haplogroup) : null;
+  var hap = hapKey ? HAPS[hapKey] : null;
+  var mixLine = r.parts.map(function (x) { return x.pct + "% " + x.name; }).join(" · ");
+  var bar = COMPONENTS.map(function (c, i) {
+    return '<div style="width:' + r.comp[i].toFixed(2) + "%;background:" + LAYER_COLORS[i] + '"></div>';
+  }).join("");
+  var idx = [0, 1, 2, 3].sort(function (x, y) { return r.comp[y] - r.comp[x]; });
+  var layers = idx.filter(function (i) { return r.comp[i] >= 0.5; }).map(function (i) {
+    return "<p><strong>" + COMPONENTS[i].name + " — " + fmtPct(r.comp[i]) + "</strong> (" +
+      COMPONENTS[i].era + ")<br>" + COMPONENTS[i].blurb + "</p>";
+  }).join("");
+  var top = idx[0];
+  var timeline = "<p><strong>~8000 BCE · Hunter-gatherers</strong> — Mesolithic bands across Europe after the Ice Age" +
+    (r.comp[0] >= 0.5 ? "; about " + fmtPct(r.comp[0]) + " of your mix still traces to them." : ".") + "</p>" +
+    "<p><strong>~6500 BCE · First farmers</strong> — Anatolian farmers reach south-east Europe with wheat, sheep and pottery" +
+    (r.comp[1] >= 0.5 ? "; they account for about " + fmtPct(r.comp[1]) + " of your mix." : ".") + "</p>" +
+    "<p><strong>~3000 BCE · Steppe herders</strong> — Yamnaya-related pastoralists sweep in from the Pontic-Caspian steppe" +
+    (r.comp[2] >= 0.5 ? "; about " + fmtPct(r.comp[2]) + " of your mix arrived with them." : ".") + "</p>" +
+    (r.comp[3] >= 0.5 ? "<p><strong>Iranian Neolithic layer</strong> — a Near Eastern strand, strongest in Greece and southern Italy, makes up about " + fmtPct(r.comp[3]) + " of your mix.</p>" : "") +
+    "<p><strong>Today · Your mix</strong> — " + esc(mixLine) + ". Modern nations are recent labels on a very old blend; your largest layer is " +
+    COMPONENTS[top].name.toLowerCase() + ".</p>";
+  var pops = POPS.slice().sort(function (x, y) { return r.comp[y.comp] - r.comp[x.comp]; })
+    .map(function (x) {
+      return "<p><strong>" + x.name + " — " + Math.round(r.comp[x.comp]) +
+        "% of your mix</strong> (" + x.era + ")<br>" + x.text +
+        ' <a href="https://myancientdna.com' + x.href + '">' + x.link + "</a></p>";
+    }).join("");
+  var countries = ANCESTRIES.filter(function (a) { return (input.mix || {})[a.id] > 0; })
+    .map(function (a) {
+      var rows = COMPONENTS.map(function (c, i) {
+        return c.name + " " + fmtPct(a.v[i]);
+      }).join(" · ");
+      return "<h3>" + a.name + " (" + Math.round((input.mix[a.id] / r.total) * 100) + "% of your mix)</h3>" +
+        "<p>The " + a.name + " average in this model: " + rows + "." +
+        (a.note ? " English and Scottish share the UK average here." : "") +
+        ' <a href="https://myancientdna.com' + COUNTRY_GUIDES[a.id] + '">Read the ' + a.name + " ancestry guide →</a></p>";
+    }).join("");
+  var hapChapter = hap
+    ? "<h2>Chapter 5 · Your haplogroup: " + hap.name + "</h2>" +
+      "<p>" + hap.kind + ". Origin: " + hap.origin + ". Age: " + hap.age + ".<br>Route: " +
+      hap.route.join(" → ") + ".<br>Today: " + hap.today + "<br>" + hap.note + "</p>" +
+      "<p>One haplogroup is a single direct line — a thread in the tapestry, not the whole cloth. It says nothing about the rest of your ancestry.</p>"
+    : "";
+  var poster = '<div class="poster"><p class="kicker">MyAncientDNA · Family Poster</p><h1>' + esc(name) + "</h1>" +
+    "<p>" + esc(mixLine) + '</p><div class="bar">' + bar + "</div>" + layers +
+    "<p><em>Educational estimate from population averages — not a DNA test.</em></p></div>";
+  var body =
+    '<p class="kicker">MyAncientDNA · Ancient Ancestry Report' + (opts.sample ? " · Sample" : "") + "</p>" +
+    "<h1>" + esc(name) + "</h1>" +
+    "<p>Modern mix: " + esc(mixLine) + '</p><div class="bar">' + bar + "</div>" +
+    "<p><em>Educational estimate — not a DNA test. Built from the ancestry mix you entered and published population averages; it does not analyse your DNA, and your own genome will differ, sometimes by a lot.</em></p>" +
+    (opts.sample ? "<p><em>This is the free sample. The full $9.99 report adds the chapters below in full, country-by-country pages, and the printable family poster.</em></p>" : "") +
+    "<h2>Chapter 1 · Your ancient layers</h2>" + layers +
+    "<h2>Chapter 2 · Your 10,000-year timeline</h2>" + timeline +
+    "<h2>Chapter 3 · Closest ancient populations</h2>" + pops +
+    "<h2>Chapter 4 · Your modern ancestries, country by country</h2>" + countries +
+    hapChapter +
+    "<h2>Method, sources and limits</h2>" +
+    "<p>Each modern ancestry is a Global25 four-source national average — Western hunter-gatherers (WHG), Barcin Neolithic farmers, Yamnaya Samara steppe herders, and Ganj Dareh Neolithic — as published in exploreyourdna.com's 40-country table, blended in the proportions you entered and re-balanced to 100%. English and Scottish share the UK average in this model. National averages hide regional variation, the four-source model cannot see later movements (Viking-Age Scandinavian, Imperial Roman, medieval Slavic) as separate layers, and because no DNA is analysed this report can never say what you personally inherited.</p>" +
+    "<h2>What to do next</h2>" +
+    "<p>To compare your own genome with ancient samples, start with the <a href=\"https://myancientdna.com/which-dna-test\">which DNA test quiz</a> and <a href=\"https://myancientdna.com/what-is-ancient-dna\">how ancient DNA testing works</a>. If you already have results, our <a href=\"https://myancientdna.com/ancient-origins-hub-guide\">ancient-origins hub guide</a> shows where they live in your account.</p>" +
+    poster +
+    "<p><small>MyAncientDNA.com is an independent educational resource, not affiliated with MyHeritage, Ancestry, or 23andMe.</small></p>";
+  if (opts.fragment) return body;
+  return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\">" +
+    "<title>Ancient Ancestry Report — MyAncientDNA</title>" +
+    "<style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#17122b}" +
+    ".bar{display:flex;height:30px;border-radius:8px;overflow:hidden}.kicker{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#56516c}" +
+    ".poster{border:2px solid #17122b;border-radius:12px;padding:28px;margin:36px 0;page-break-before:always}@media print{body{margin:0}}</style></head><body>" +
+    body + "</body></html>";
+}
+function buildPosterHTML(input) {
+  var full = buildReportHTML(input, {});
+  var start = full.indexOf('<div class="poster">');
+  var end = full.indexOf("<p><small>");
+  var poster = full.slice(start, end);
+  return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\">" +
+    "<title>Family Poster — MyAncientDNA</title>" +
+    "<style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#17122b}" +
+    ".bar{display:flex;height:30px;border-radius:8px;overflow:hidden}.kicker{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#56516c}" +
+    ".poster{border:2px solid #17122b;border-radius:12px;padding:28px}@media print{body{margin:0}}</style></head><body>" +
+    poster + "</body></html>";
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { ANCESTRIES: ANCESTRIES, COMPONENTS: COMPONENTS, HAPS: HAPS,
-    computeLayers: computeLayers, lookupHap: lookupHap, recommend: recommend, fmtPct: fmtPct };
+    computeLayers: computeLayers, lookupHap: lookupHap, recommend: recommend, fmtPct: fmtPct,
+    parseMixText: parseMixText, buildReportHTML: buildReportHTML, buildPosterHTML: buildPosterHTML };
   return;
 }
 
 /* ---- browser wiring ---- */
 function el(id) { return document.getElementById(id); }
-function esc(s) { return String(s).replace(/[&<>"']/g, function (c) {
-  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 var toastTimer = null;
 function toast(msg) {
   var t = el("toast"); if (!t) return;
@@ -319,6 +436,20 @@ function initCalculator() {
     } else toast("Copy not supported in this browser");
   });
 
+  function currentInput() {
+    return { mix: mix,
+      coverName: nameInput ? nameInput.value.trim() : "",
+      haplogroup: hapInput && hapInput.value.trim() ? hapInput.value.trim() : HAPS[currentHapKey].name };
+  }
+  function downloadHTML(filename, html) {
+    var blob = new Blob([html], { type: "text/html" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
   var sampleBtn = el("sampleBtn");
   if (sampleBtn) sampleBtn.addEventListener("click", function () {
     var r = window.__result;
@@ -327,52 +458,89 @@ function initCalculator() {
       toast("Set your mix first");
       return;
     }
-    var name = (nameInput && nameInput.value.trim()) || "Your ancient layers";
-    var hap = HAPS[currentHapKey];
-    var colors = ["#4a7a5c", "#c98a2d", "#9c3d2e", "#5b5f97"];
-    var bar = COMPONENTS.map(function (c, i) {
-      return '<div style="width:' + r.comp[i].toFixed(2) + "%;background:" + colors[i] + '"></div>';
-    }).join("");
-    var idx = [0, 1, 2, 3].sort(function (x, y) { return r.comp[y] - r.comp[x]; });
-    var layers = idx.filter(function (i) { return r.comp[i] >= 0.5; }).map(function (i) {
-      return "<p><strong>" + COMPONENTS[i].name + " — " + fmtPct(r.comp[i]) + "</strong> (" +
-        COMPONENTS[i].era + ")<br>" + COMPONENTS[i].blurb + "</p>";
-    }).join("");
-    var pops = POPS.slice().sort(function (x, y) { return r.comp[y.comp] - r.comp[x.comp]; })
-      .map(function (p) {
-        return "<p><strong>" + p.name + " — " + Math.round(r.comp[p.comp]) +
-          "% of your mix</strong> (" + p.era + ")<br>" + p.text +
-          ' <a href="https://myancientdna.com' + p.href + '">' + p.link + "</a></p>";
-      }).join("");
-    var html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\">" +
-      "<title>Sample Ancient Ancestry Report — MyAncientDNA</title>" +
-      "<style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#17122b}" +
-      ".bar{display:flex;height:30px;border-radius:8px;overflow:hidden}.kicker{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#56516c}</style></head><body>" +
-      '<p class="kicker">MyAncientDNA · Ancient Ancestry Report · Sample</p><h1>' + esc(name) + "</h1>" +
-      "<p>Modern mix: " + esc(r.parts.map(function (p) { return p.pct + "% " + p.name; }).join(" · ")) + "</p>" +
-      '<div class="bar">' + bar + "</div>" +
-      "<p><em>Educational estimate — not a DNA test. Built from the ancestry mix you entered and published population averages; it does not analyse your DNA. The full $9.99 report adds country-by-country pages, a printable family poster, and a method &amp; sources chapter.</em></p>" +
-      "<h2>Chapter 1 · Your ancient layers</h2>" + layers +
-      "<h2>Chapter 2 · Your 10,000-year timeline</h2>" +
-      "<p>~8000 BCE · Hunter-gatherers — Mesolithic bands across Europe after the Ice Age.<br>" +
-      "~6500 BCE · First farmers — Anatolian farmers reach south-east Europe with wheat, sheep and pottery.<br>" +
-      "~3000 BCE · Steppe herders — Yamnaya-related pastoralists sweep in from the Pontic-Caspian steppe.<br>" +
-      "Today · Your mix — modern nations are recent labels on a very old blend.</p>" +
-      "<h2>Chapter 3 · Closest ancient populations</h2>" + pops +
-      "<h2>Chapter 4 · Your haplogroup: " + hap.name + "</h2>" +
-      "<p>" + hap.kind + ". Origin: " + hap.origin + ". Age: " + hap.age + ".<br>Route: " +
-      hap.route.join(" → ") + ".<br>Today: " + hap.today + "<br>" + hap.note + "</p>" +
-      "<p>One haplogroup is a single direct line — a thread in the tapestry, not the whole cloth. It says nothing about the rest of your ancestry.</p>" +
-      "<p><small>MyAncientDNA.com is an independent educational resource, not affiliated with MyHeritage, Ancestry, or 23andMe. Model: Global25 four-source national averages (WHG / Barcin Neolithic / Yamnaya Samara / Ganj Dareh Neolithic), blended by your chosen mix.</small></p>" +
-      "</body></html>";
-    var blob = new Blob([html], { type: "text/html" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "myancientdna-sample-report.html";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    downloadHTML("myancientdna-sample-report.html", buildReportHTML(currentInput(), { sample: true }));
     toast("Sample report downloaded");
   });
+
+  /* Paid report: save inputs before Stripe, verify + unlock on return. */
+  var buyBtn = el("buyBtn");
+  if (buyBtn) buyBtn.addEventListener("click", function (e) {
+    var r = window.__result;
+    if (!r || r.total === 0) {
+      e.preventDefault();
+      el("calculator").scrollIntoView({ behavior: "smooth" });
+      toast("Set your mix first");
+      return;
+    }
+    try {
+      localStorage.setItem("mad_report_inputs", JSON.stringify(currentInput()));
+    } catch (err) { /* checkout custom fields are the fallback */ }
+  });
+
+  function unlockReport(input, note) {
+    var panel = el("paymentPanel"), report = el("fullReport");
+    el("paymentTitle").textContent = "Payment confirmed — your report is ready";
+    el("paymentMsg").textContent = note ||
+      "Your full Ancient Ancestry Report is unlocked below. Print it or save it as PDF, and download the family poster.";
+    el("paymentActions").classList.remove("hidden");
+    el("paymentHelp").classList.remove("hidden");
+    report.innerHTML = buildReportHTML(input, { fragment: true });
+    report.classList.remove("hidden");
+    panel.scrollIntoView({ behavior: "smooth" });
+    el("printReportBtn").onclick = function () { window.print(); };
+    el("downloadReportBtn").onclick = function () {
+      downloadHTML("myancientdna-ancient-ancestry-report.html", buildReportHTML(input, {}));
+    };
+    el("downloadPosterBtn").onclick = function () {
+      downloadHTML("myancientdna-family-poster.html", buildPosterHTML(input));
+    };
+  }
+
+  function paymentFailed(msg) {
+    el("paymentTitle").textContent = "We couldn't confirm this payment";
+    el("paymentMsg").textContent = msg;
+    el("paymentHelp").classList.remove("hidden");
+  }
+
+  var sessionId = new URLSearchParams(window.location.search).get("session_id");
+  if (sessionId && el("paymentPanel")) {
+    el("paymentPanel").classList.remove("hidden");
+    fetch("/api/verify-session?session_id=" + encodeURIComponent(sessionId))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.paid) {
+          paymentFailed("Stripe hasn't confirmed a completed $9.99 payment for this link yet. " +
+            "If you just paid, wait a minute and reload this page. Your report stays locked until payment is confirmed.");
+          return;
+        }
+        var input = null;
+        try { input = JSON.parse(localStorage.getItem("mad_report_inputs") || "null"); } catch (err) {}
+        if (!input || !input.mix || computeLayers(input.mix).total === 0) {
+          var cf = data.custom_fields || {};
+          var parsed = parseMixText(cf.ancestry_mix);
+          input = parsed ? { mix: parsed, coverName: cf.cover_name || "",
+                             haplogroup: cf.haplogroup || "" } : null;
+        }
+        if (input) { unlockReport(input); return; }
+        /* Paid, but no usable mix anywhere: let them re-enter, no new charge. */
+        el("paymentTitle").textContent = "Payment confirmed — one last step";
+        el("paymentMsg").textContent = "We couldn't read your ancestry mix from checkout. " +
+          "Set it with the sliders above, add a cover name and haplogroup if you like, then generate your report — you will not be charged again.";
+        el("paymentActions").classList.remove("hidden");
+        el("paymentHelp").classList.remove("hidden");
+        var regen = el("regenBtn");
+        regen.classList.remove("hidden");
+        regen.onclick = function () {
+          if (!window.__result || window.__result.total === 0) { toast("Set your mix first"); return; }
+          regen.classList.add("hidden");
+          unlockReport(currentInput());
+        };
+      })
+      .catch(function () {
+        paymentFailed("The payment check didn't go through. Reload this page to try again — " +
+          "if you paid, your Stripe receipt is your proof and we will unlock your report.");
+      });
+  }
 
   render();
 }

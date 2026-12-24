@@ -63,3 +63,12 @@
   .timeline { grid-template-columns:1fr 1fr; }
   .tool-panel { padding:20px 18px; }
 }
+#fullReport .bar { display:flex; height:30px; border-radius:8px; overflow:hidden; margin:1em 0; }
+#fullReport .kicker { font-family:"Helvetica Neue",Arial,sans-serif; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; color:var(--color-muted); }
+#fullReport .poster { border:2px solid var(--color-ink); border-radius:12px; padding:28px; margin:2em 0 0; }
+@media print {
+  body * { visibility:hidden; }
+  #fullReport, #fullReport * { visibility:visible; }
+  #fullReport { position:absolute; left:0; top:0; width:100%; border:none; box-shadow:none; }
+  #fullReport .poster { page-break-before:always; }
+}
