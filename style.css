@@ -1006,3 +1006,73 @@ nav.main-nav a.nav-calculator:hover { background: var(--color-accent); color: #f
 .cta-button.cta-big { font-size: 1.05rem; padding: 15px 28px; border-radius: 8px; }
 .hero .hero-free-note { font-size: 0.9rem; color: var(--color-muted); margin-top: 12px; font-weight: 600; }
 footer.site-footer .footer-tools { margin-bottom: 0.9em; }
+
+/* Sticky calculator bar + guide CTA box (2026-12-24) */
+body.has-calc-bar { padding-bottom: 64px; }
+.calc-sticky-bar {
+position: fixed;
+left: 0; right: 0; bottom: 0;
+z-index: 200;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 14px;
+padding: 10px 44px 10px 16px;
+background: var(--color-ink);
+color: #fff;
+font-family: "Helvetica Neue", Arial, sans-serif;
+box-shadow: 0 -4px 18px rgba(34, 9, 63, 0.25);
+}
+.calc-sticky-text { font-size: 0.95rem; font-weight: 600; }
+.calc-sticky-btn {
+background: var(--color-accent);
+color: #fff;
+font-weight: 700;
+text-decoration: none;
+padding: 7px 20px;
+border-radius: 999px;
+white-space: nowrap;
+}
+.calc-sticky-btn:hover { background: var(--color-accent-dark); color: #fff; }
+.calc-sticky-close {
+position: absolute;
+right: 10px;
+top: 50%;
+transform: translateY(-50%);
+background: none;
+border: none;
+color: rgba(255, 255, 255, 0.75);
+font-size: 1.35rem;
+line-height: 1;
+cursor: pointer;
+padding: 4px 8px;
+}
+.calc-sticky-close:hover { color: #fff; }
+.calc-cta-box {
+border: 2px solid var(--color-accent);
+background: var(--color-accent-2-light);
+border-radius: var(--radius);
+padding: 22px 26px;
+margin: 2em 0;
+text-align: center;
+}
+.calc-cta-box h3 { margin: 0 0 0.4em; font-size: 1.25rem; }
+.calc-cta-box p { margin: 0 0 1em; color: var(--color-muted); }
+.calc-cta-box a.calc-cta-btn {
+display: inline-block;
+background: var(--color-accent-dark);
+color: #fff;
+font-family: "Helvetica Neue", Arial, sans-serif;
+font-weight: 700;
+text-decoration: none;
+padding: 12px 26px;
+border-radius: 8px;
+}
+.calc-cta-box a.calc-cta-btn:hover { background: var(--color-accent); color: #fff; }
+@media (max-width: 640px) {
+body.has-calc-bar { padding-bottom: 56px; }
+.calc-sticky-bar { gap: 10px; padding: 8px 40px 8px 12px; justify-content: flex-start; }
+.calc-sticky-text { font-size: 0.82rem; }
+.calc-sticky-btn { padding: 6px 16px; font-size: 0.9rem; }
+.calc-cta-box { padding: 18px; }
+}
