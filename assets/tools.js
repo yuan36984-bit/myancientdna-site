@@ -553,6 +553,12 @@ function initCalculator() {
     if (r.total > 0 && !new URLSearchParams(window.location.search).get("session_id")) {
       try { history.replaceState(null, "", "?mix=" + encodeMix(mix)); } catch (e) {}
     }
+    document.querySelectorAll("[data-report-link]").forEach(function (a) {
+      a.href = "/ancient-ancestry-calculator?mix=" + encodeMix(mix) + "#report";
+    });
+    document.querySelectorAll("[data-calc-link]").forEach(function (a) {
+      a.href = "/ancient-ancestry-calculator?mix=" + encodeMix(mix);
+    });
     var wa = el("waShare"), x = el("xShare");
     if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(shareText(r));
     if (x) x.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText(r));

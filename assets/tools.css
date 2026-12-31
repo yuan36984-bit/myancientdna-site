@@ -103,3 +103,22 @@
 .slider-group { border-top:1px solid var(--color-border,#ddd6f3); padding:10px 0 4px; }
 .slider-group summary { cursor:pointer; font-family:"Helvetica Neue",Arial,sans-serif; font-weight:700; font-size:1rem; padding:6px 0; }
 .slider-group-body { display:grid; gap:18px; padding:10px 0 14px; }
+
+/* Tool-first homepage + /tools hub (2026-12-31) */
+.hero-tool { padding: 34px 40px 8px; }
+.hero-tool .calc-big { margin-top: 18px; }
+.hero-tool .stat-bar { margin-top: 8px; }
+.guides-fold { border: 1px solid var(--color-border); border-radius: var(--radius); padding: 18px 24px; margin: 0 0 2em; background: var(--color-card); }
+.guides-fold summary { cursor: pointer; font-family: "Helvetica Neue", Arial, sans-serif; }
+.guides-fold-title { font-size: 1.25rem; font-weight: 700; margin-right: 12px; }
+.guides-fold-note { color: var(--color-muted); font-size: .92rem; }
+.guides-fold-body { margin-top: 1.4em; }
+.tools-hub { margin: 0 0 2.4em; }
+.tools-hub-grid { grid-template-columns: 1fr 1fr; }
+.tool-hub-card { padding: 30px 30px 26px; }
+.tool-hub-card h2 { font-size: 1.45rem; margin: 0 0 .5em; }
+.tool-hub-card p { font-size: 1rem; }
+@media (max-width: 900px) {
+  .hero-tool { padding: 24px 18px 4px; }
+  .tools-hub-grid { grid-template-columns: 1fr; }
+}

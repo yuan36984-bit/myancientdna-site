@@ -4,6 +4,7 @@
   var KEY = "mad_calc_bar_dismissed";
   var WEEK = 7 * 24 * 60 * 60 * 1000;
   if (/ancient-ancestry-calculator|abstammungsrechner/.test(window.location.pathname)) return;
+  if (/^\/(index\.html)?$/.test(window.location.pathname) || window.location.pathname === "/tools") return;
   var de = /^de/.test(document.documentElement.lang || "");
   try {
     var dismissed = parseInt(window.localStorage.getItem(KEY), 10);
