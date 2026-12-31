@@ -3,7 +3,8 @@
 (function () {
   var KEY = "mad_calc_bar_dismissed";
   var WEEK = 7 * 24 * 60 * 60 * 1000;
-  if (/ancient-ancestry-calculator/.test(window.location.pathname)) return;
+  if (/ancient-ancestry-calculator|abstammungsrechner/.test(window.location.pathname)) return;
+  var de = /^de/.test(document.documentElement.lang || "");
   try {
     var dismissed = parseInt(window.localStorage.getItem(KEY), 10);
     if (dismissed && Date.now() - dismissed < WEEK) return;
@@ -13,21 +14,21 @@
     var bar = document.createElement("div");
     bar.className = "calc-sticky-bar";
     bar.setAttribute("role", "complementary");
-    bar.setAttribute("aria-label", "Free Ancient Ancestry Calculator");
+    bar.setAttribute("aria-label", de ? "Kostenloser Abstammungsrechner" : "Free Ancient Ancestry Calculator");
 
     var text = document.createElement("span");
     text.className = "calc-sticky-text";
-    text.textContent = "Free Ancient Ancestry Calculator — no DNA upload";
+    text.textContent = de ? "Kostenloser Abstammungsrechner — kein DNA-Upload" : "Free Ancient Ancestry Calculator — no DNA upload";
 
     var btn = document.createElement("a");
     btn.className = "calc-sticky-btn";
-    btn.href = "/ancient-ancestry-calculator";
-    btn.textContent = "Try it";
+    btn.href = de ? "/de/abstammungsrechner" : "/ancient-ancestry-calculator";
+    btn.textContent = de ? "Testen" : "Try it";
 
     var close = document.createElement("button");
     close.className = "calc-sticky-close";
     close.type = "button";
-    close.setAttribute("aria-label", "Dismiss");
+    close.setAttribute("aria-label", de ? "Schließen" : "Dismiss");
     close.textContent = "×";
     close.addEventListener("click", function () {
       try { window.localStorage.setItem(KEY, String(Date.now())); } catch (e) {}

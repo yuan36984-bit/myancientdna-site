@@ -55,6 +55,44 @@ var POPS = [
     href: "/hunter-gatherer-dna", link: "Read the hunter-gatherer guide →" }
 ];
 
+/* ---- German UI (pages with lang="de"); same data, no second copy ---- */
+var LANG_DE = typeof document !== "undefined" &&
+  /^de/.test(document.documentElement.lang || "");
+var DE_NAMES = { english: "Englisch", scottish: "Schottisch", welsh: "Walisisch",
+  irish: "Irisch", german: "Deutsch", french: "Französisch", dutch: "Niederländisch",
+  belgian: "Belgisch", austrian: "Österreichisch", italian: "Italienisch",
+  spanish: "Spanisch", portuguese: "Portugiesisch", greek: "Griechisch",
+  norwegian: "Norwegisch", swedish: "Schwedisch", danish: "Dänisch",
+  polish: "Polnisch", czech: "Tschechisch", hungarian: "Ungarisch", ukrainian: "Ukrainisch" };
+var DE_GROUPS = { "British & Irish": "Britisch & Irisch", "Western Europe": "Westeuropa",
+  "Southern Europe": "Südeuropa", "Northern Europe": "Nordeuropa", "Eastern Europe": "Osteuropa" };
+var DE_COMPONENTS = [
+  { name: "Jäger und Sammler (Westen)", era: "Mesolithikum · vor 6500 v. Chr.",
+    blurb: "Überlebende der Eiszeit, die lange vor dem Ackerbau in Europa jagten und fischten — die Leute des Cheddar Man." },
+  { name: "Erste Bauern aus Anatolien", era: "Neolithikum · ab ca. 6500 v. Chr.",
+    blurb: "Bauern aus Nordwestanatolien, die Weizen, Schafe, Rinder und Keramik nach Europa brachten." },
+  { name: "Steppenhirten der Bronzezeit", era: "Bronzezeit · ab ca. 3000 v. Chr.",
+    blurb: "Yamnaya-verwandte Hirten aus den Steppen nördlich des Schwarzen Meeres — wahrscheinlich Träger der indoeuropäischen Sprachen." },
+  { name: "Iranisches Neolithikum (Zagros)", era: "Neolithikum · Südosteuropa",
+    blurb: "Eine nahöstliche Schicht, am stärksten in Griechenland und Süditalien, von Bauern aus dem Zagros-Gebirge." }
+];
+var DE_POPS = [
+  { comp: 2, era: "Bronzezeit · 3300–1200 v. Chr.", name: "Bronzezeitliche Steppe",
+    text: "Yamnaya- und Schnurkeramik-Hirten. Ist dies Ihre größte Schicht, kam rund die Hälfte Ihrer Abstammung vor etwa 5.000 Jahren mit Pferden, Wagen und einer neuen Sprachfamilie.",
+    href: "/bronze-age-steppe-dna", link: "Steppen-Guide lesen (Englisch) →" },
+  { comp: 1, era: "Neolithikum → Römisches Kaiserreich", name: "Erste Bauern bis Kaiserzeit",
+    text: "Ein bauernlastiges Profil zeigt nach Süden: erst neolithische Dörfer, dann die kosmopolitischen Städte der römischen Welt darüber.",
+    href: "/early-european-farmer-dna", link: "Bauern-Guide lesen (Englisch) →" },
+  { comp: 0, era: "Mesolithikum · 8000–4000 v. Chr.", name: "Mesolithische Jäger und Sammler",
+    text: "Die älteste Schicht Europas. Am stärksten überlebt sie an Ostsee- und Atlantikküste — überall sonst wurde sie von Bauern und Hirten verdünnt.",
+    href: "/hunter-gatherer-dna", link: "Jäger-und-Sammler-Guide lesen (Englisch) →" }
+];
+function aName(a) { return LANG_DE ? (DE_NAMES[a.id] || a.name) : a.name; }
+function compOf(i) { return LANG_DE ? DE_COMPONENTS[i] : COMPONENTS[i]; }
+function popsOf() { return LANG_DE ? DE_POPS : POPS; }
+function partName(part) { return LANG_DE ? (DE_NAMES[part.id] || part.name) : part.name; }
+function T(en, de) { return LANG_DE ? de : en; }
+
 var HAPS = {
   "R1B": { name: "R1b", kind: "Y-DNA · paternal line", origin: "Western Asia / eastern Europe",
     age: "Root ~16,000 years ago; the big expansion ~5,000 years ago",
@@ -136,7 +174,7 @@ function computeLayers(mix) {
   if (total > 0) {
     for (i = 0; i < ANCESTRIES.length; i++) {
       var w = (mix[ANCESTRIES[i].id] || 0) / total;
-      if (w > 0) parts.push({ name: ANCESTRIES[i].name, pct: Math.round(w * 100) });
+      if (w > 0) parts.push({ id: ANCESTRIES[i].id, name: ANCESTRIES[i].name, pct: Math.round(w * 100) });
       for (j = 0; j < 4; j++) comp[j] += w * ANCESTRIES[i].v[j];
     }
   }
@@ -208,7 +246,8 @@ function parseMixText(text) {
     if (!num) return;
     var lower = part.toLowerCase();
     ANCESTRIES.forEach(function (a) {
-      if (lower.indexOf(a.name.toLowerCase()) !== -1 || lower.indexOf(a.id) !== -1) {
+      if (lower.indexOf(a.name.toLowerCase()) !== -1 || lower.indexOf(a.id) !== -1 ||
+          (DE_NAMES[a.id] && lower.indexOf(DE_NAMES[a.id].toLowerCase()) !== -1)) {
         mix[a.id] = Number(num[1]); found = true;
       }
     });
@@ -341,7 +380,7 @@ var currentHapKey = "R1B";
 function initCalculator() {
   var grid = el("sliderGrid"); if (!grid) return;
   var urlMix = decodeMix(new URLSearchParams(window.location.search).get("mix"));
-  var mix = urlMix || { german: 50, irish: 30, italian: 20 };
+  var mix = urlMix || (LANG_DE ? { german: 100 } : { german: 50, irish: 30, italian: 20 });
   var started = false, resultTracked = false;
   var groups = {};
   ANCESTRIES.forEach(function (a) {
@@ -350,14 +389,14 @@ function initCalculator() {
       var det = document.createElement("details");
       det.className = "slider-group";
       if (a.group === "British & Irish" || a.group === "Western Europe") det.open = true;
-      det.innerHTML = "<summary>" + a.group + "</summary>";
+      det.innerHTML = "<summary>" + (LANG_DE ? (DE_GROUPS[a.group] || a.group) : a.group) + "</summary>";
       var inner = document.createElement("div"); inner.className = "slider-group-body";
       det.appendChild(inner); grid.appendChild(det);
       g = groups[a.group] = { det: det, body: inner };
     }
     if ((mix[a.id] || 0) > 0) g.det.open = true;
     var row = document.createElement("div"); row.className = "slider-row";
-    var label = a.name + (a.note === "UK average" ? "*" : a.note === "poor fit" ? "†" : "");
+    var label = aName(a) + (a.note === "UK average" ? "*" : a.note === "poor fit" ? "†" : "");
     row.innerHTML = '<label for="sl-' + a.id + '"><span>' + label +
       '</span><output id="out-' + a.id + '">0%</output></label>' +
       '<input type="range" id="sl-' + a.id + '" min="0" max="100" step="5" value="' +
@@ -382,6 +421,8 @@ function initCalculator() {
     b.addEventListener("click", function () {
       var p = b.getAttribute("data-preset");
       if (p === "demo") setMix({ german: 50, irish: 30, italian: 20 });
+      else if (p === "german") setMix({ german: 100 });
+      else if (p === "demix") setMix({ german: 50, polish: 25, dutch: 25 });
       else if (p === "irish") setMix({ irish: 100 });
       else if (p === "med") setMix({ italian: 50, greek: 30, french: 20 });
       else setMix({});
@@ -411,10 +452,10 @@ function initCalculator() {
     var idx = [0, 1, 2, 3];
     if (sorted) idx.sort(function (x, y) { return comp[y] - comp[x]; });
     return idx.filter(function (i) { return comp[i] >= 0.5; }).map(function (i) {
-      var c = COMPONENTS[i];
+      var c = COMPONENTS[i], d = compOf(i);
       return '<div class="layer-row"><span class="layer-dot dot-' + c.id + '"></span>' +
-        '<span><span class="layer-name">' + c.name + '</span> ' +
-        '<span class="layer-era">' + c.era + '</span><br>' + c.blurb + '</span>' +
+        '<span><span class="layer-name">' + d.name + '</span> ' +
+        '<span class="layer-era">' + d.era + '</span><br>' + d.blurb + '</span>' +
         '<span class="layer-pct">' + fmtPct(comp[i]) + "</span></div>";
     }).join("");
   }
@@ -426,23 +467,29 @@ function initCalculator() {
     var r = computeLayers(mix);
     var verdict = el("verdict"), note = el("totalNote");
     if (r.total === 0) {
-      verdict.textContent = "Your ancient breakdown will appear here.";
-      note.textContent = "Move a slider, or try a preset above.";
+      verdict.textContent = T("Your ancient breakdown will appear here.", "Ihre antike Aufschlüsselung erscheint hier.");
+      note.textContent = T("Move a slider, or try a preset above.", "Bewegen Sie einen Regler oder wählen Sie eine Vorlage oben.");
       el("layerBar").innerHTML = ""; el("layerRows").innerHTML = "";
       el("popCards").innerHTML = "";
     } else {
       var top = r.comp.indexOf(Math.max.apply(null, r.comp));
-      verdict.textContent = "Largest layer: " + COMPONENTS[top].name.toLowerCase() +
-        " — " + Math.round(r.comp[top]) + "% of this mix traces to " +
-        COMPONENTS[top].era.split("·")[0].trim().toLowerCase() + " peoples.";
-      note.textContent = "Your sliders add up to " + r.total +
-        "% — re-balanced to 100% for the result. * English, Scottish and Welsh use the UK average in this model. † Ukrainian fits the model less well — treat as rougher.";
+      verdict.textContent = LANG_DE
+        ? "Größte Schicht: " + DE_COMPONENTS[top].name + " — " + Math.round(r.comp[top]) +
+          " % dieser Mischung gehen auf diese Bevölkerung zurück."
+        : "Largest layer: " + COMPONENTS[top].name.toLowerCase() +
+          " — " + Math.round(r.comp[top]) + "% of this mix traces to " +
+          COMPONENTS[top].era.split("·")[0].trim().toLowerCase() + " peoples.";
+      note.textContent = LANG_DE
+        ? "Ihre Regler summieren sich auf " + r.total +
+          " % — für das Ergebnis auf 100 % normalisiert. * Englisch, Schottisch und Walisisch nutzen in diesem Modell den UK-Durchschnitt. † Ukrainisch passt schlechter ins Modell — gröber zu lesen."
+        : "Your sliders add up to " + r.total +
+          "% — re-balanced to 100% for the result. * English, Scottish and Welsh use the UK average in this model. † Ukrainian fits the model less well — treat as rougher.";
       el("layerBar").innerHTML = barHTML(r.comp); applyBar(el("layerBar"));
       el("layerRows").innerHTML = rowsHTML(r.comp, true);
-      var pops = POPS.slice().sort(function (x, y) { return r.comp[y.comp] - r.comp[x.comp]; });
+      var pops = popsOf().slice().sort(function (x, y) { return r.comp[y.comp] - r.comp[x.comp]; });
       el("popCards").innerHTML = pops.map(function (p) {
         return '<div class="card"><h3>' + p.name + "</h3><p><strong>" +
-          Math.round(r.comp[p.comp]) + "% of your mix</strong> · " + p.era + "</p><p>" +
+          Math.round(r.comp[p.comp]) + T("% of your mix", " % Ihrer Mischung") + "</strong> · " + p.era + "</p><p>" +
           p.text + '</p><a href="' + p.href + '">' + p.link + "</a></div>";
       }).join("");
     }
@@ -459,34 +506,46 @@ function initCalculator() {
     var title = el("reportTitle"); if (!title) return;
     var name = nameInput && nameInput.value.trim();
     var hap = HAPS[currentHapKey];
-    title.textContent = name || "Your ancient layers";
-    el("reportSub").textContent = "Ancient Ancestry Report · including your " + hap.name +
-      " haplogroup chapter · educational estimate, not a DNA test.";
+    title.textContent = name || T("Your ancient layers", "Ihre antiken Schichten");
+    el("reportSub").textContent = LANG_DE
+      ? "Ancient Ancestry Report (Englisch) · inkl. Haplogruppen-Kapitel " + hap.name +
+        " · Bildungsschätzung, kein DNA-Test."
+      : "Ancient Ancestry Report · including your " + hap.name +
+        " haplogroup chapter · educational estimate, not a DNA test.";
     if (r.total === 0) {
-      el("reportMix").textContent = "No mix selected yet — set your modern ancestry in the calculator above and this cover builds itself.";
+      el("reportMix").textContent = T("No mix selected yet — set your modern ancestry in the calculator above and this cover builds itself.",
+        "Noch keine Mischung gewählt — stellen Sie oben Ihre moderne Abstammung ein, das Cover baut sich selbst.");
       el("reportBar").innerHTML = ""; el("reportRows").innerHTML = "";
       el("checkoutMix").textContent = "";
       return;
     }
-    var mixLine = r.parts.map(function (p) { return p.pct + "% " + p.name; }).join(" · ");
+    var mixLine = r.parts.map(function (p) { return p.pct + "% " + partName(p); }).join(" · ");
     el("reportMix").textContent = mixLine;
     el("reportBar").innerHTML = barHTML(r.comp); applyBar(el("reportBar"));
     el("reportRows").innerHTML = rowsHTML(r.comp, false);
-    el("checkoutMix").textContent = "At checkout you'll confirm this mix: " + mixLine +
-      " and haplogroup " + hap.name +
-      ". Change the sliders or the haplogroup above and the preview follows.";
+    el("checkoutMix").textContent = LANG_DE
+      ? "An der Kasse (Englisch) bestätigen Sie diese Mischung: " + mixLine +
+        " und Haplogruppe " + hap.name +
+        ". Regler oder Haplogruppe oben ändern — die Vorschau folgt."
+      : "At checkout you'll confirm this mix: " + mixLine +
+        " and haplogroup " + hap.name +
+        ". Change the sliders or the haplogroup above and the preview follows.";
   }
 
   function shareURL() {
-    return "https://myancientdna.com/ancient-ancestry-calculator?mix=" + encodeMix(mix);
+    return "https://myancientdna.com" +
+      (LANG_DE ? "/de/abstammungsrechner" : "/ancient-ancestry-calculator") +
+      "?mix=" + encodeMix(mix);
   }
   function shareText(r) {
-    var lines = ["My ancient ancestry estimate (educational, from population averages):",
-      "Modern mix: " + r.parts.map(function (p) { return p.pct + "% " + p.name; }).join(", ")];
+    var lines = [T("My ancient ancestry estimate (educational, from population averages):",
+        "Meine antike Abstammung (Bildungsschätzung aus Bevölkerungsdurchschnitten):"),
+      T("Modern mix: ", "Moderne Mischung: ") +
+        r.parts.map(function (p) { return p.pct + "% " + partName(p); }).join(", ")];
     COMPONENTS.forEach(function (c, i) {
-      if (r.comp[i] >= 0.5) lines.push(c.name + ": " + Math.round(r.comp[i]) + "%");
+      if (r.comp[i] >= 0.5) lines.push(compOf(i).name + ": " + Math.round(r.comp[i]) + "%");
     });
-    lines.push("Try it free, no DNA upload: " + shareURL());
+    lines.push(T("Try it free, no DNA upload: ", "Kostenlos testen, kein DNA-Upload: ") + shareURL());
     return lines.join("\n");
   }
   function syncShare(r) {
@@ -501,13 +560,13 @@ function initCalculator() {
   var shareLinkBtn = el("shareLinkBtn");
   if (shareLinkBtn) shareLinkBtn.addEventListener("click", function () {
     var r = window.__result;
-    if (!r || r.total === 0) { toast("Set your mix first"); return; }
+    if (!r || r.total === 0) { toast(T("Set your mix first", "Bitte zuerst Ihre Mischung einstellen")); return; }
     track("share_click", { method: "copy_link" });
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(shareURL()).then(function () {
-        toast("Share link copied — it opens with your mix");
-      }, function () { toast("Copy failed — copy the address bar instead"); });
-    } else toast("Copy the address bar — it already holds your mix");
+        toast(T("Share link copied — it opens with your mix", "Teilen-Link kopiert — öffnet mit Ihrer Mischung"));
+      }, function () { toast(T("Copy failed — copy the address bar instead", "Kopieren fehlgeschlagen — bitte Adresszeile kopieren")); });
+    } else toast(T("Copy the address bar — it already holds your mix", "Adresszeile kopieren — sie enthält bereits Ihre Mischung"));
   });
   ["waShare", "xShare"].forEach(function (id) {
     var a = el(id);
@@ -518,17 +577,17 @@ function initCalculator() {
   var cardBtn = el("cardBtn");
   if (cardBtn) cardBtn.addEventListener("click", function () {
     var r = window.__result;
-    if (!r || r.total === 0) { toast("Set your mix first"); return; }
+    if (!r || r.total === 0) { toast(T("Set your mix first", "Bitte zuerst Ihre Mischung einstellen")); return; }
     track("share_click", { method: "result_card" });
     var cv = document.createElement("canvas"); cv.width = 1200; cv.height = 630;
     var ctx = cv.getContext("2d");
     ctx.fillStyle = "#17122b"; ctx.fillRect(0, 0, 1200, 630);
     ctx.fillStyle = "#c9b8ff"; ctx.font = "600 26px Arial";
-    ctx.fillText("MYANCIENTDNA · ANCIENT ANCESTRY CALCULATOR", 64, 78);
+    ctx.fillText(T("MYANCIENTDNA · ANCIENT ANCESTRY CALCULATOR", "MYANCIENTDNA · ABSTAMMUNGSRECHNER"), 64, 78);
     ctx.fillStyle = "#ffffff"; ctx.font = "bold 54px Georgia, serif";
-    ctx.fillText("My ancient layers", 64, 148);
+    ctx.fillText(T("My ancient layers", "Meine antiken Schichten"), 64, 148);
     ctx.font = "30px Arial"; ctx.fillStyle = "#d8d2ea";
-    ctx.fillText(r.parts.map(function (p) { return p.pct + "% " + p.name; }).join("  ·  "), 64, 200);
+    ctx.fillText(r.parts.map(function (p) { return p.pct + "% " + partName(p); }).join("  ·  "), 64, 200);
     var x0 = 64, w = 1072;
     COMPONENTS.forEach(function (c, i) {
       var seg = w * r.comp[i] / 100;
@@ -540,34 +599,34 @@ function initCalculator() {
       ctx.fillStyle = LAYER_COLORS[i]; ctx.fillRect(64, y - 24, 26, 26);
       ctx.fillStyle = "#ffffff"; ctx.font = "bold 34px Arial";
       ctx.fillText(Math.round(r.comp[i]) + "%", 112, y);
-      ctx.font = "32px Arial"; ctx.fillText(c.name, 230, y);
+      ctx.font = "32px Arial"; ctx.fillText(compOf(i).name, 230, y);
       y += 58;
     });
     ctx.fillStyle = "#a79fc4"; ctx.font = "26px Arial";
-    ctx.fillText("Educational estimate from population averages — not a DNA test.", 64, 556);
+    ctx.fillText(T("Educational estimate from population averages — not a DNA test.", "Bildungsschätzung aus Bevölkerungsdurchschnitten — kein DNA-Test."), 64, 556);
     ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px Arial";
-    ctx.fillText("Try it free: myancientdna.com/ancient-ancestry-calculator", 64, 598);
+    ctx.fillText(T("Try it free: myancientdna.com/ancient-ancestry-calculator", "Kostenlos: myancientdna.com/de/abstammungsrechner"), 64, 598);
     cv.toBlob(function (blob) {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "my-ancient-layers.png";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      toast("Result card downloaded");
+      toast(T("Result card downloaded", "Ergebniskarte heruntergeladen"));
     }, "image/png");
   });
 
   var copyBtn = el("copyBtn");
   if (copyBtn) copyBtn.addEventListener("click", function () {
     var r = window.__result;
-    if (!r || r.total === 0) { toast("Set your mix first"); return; }
+    if (!r || r.total === 0) { toast(T("Set your mix first", "Bitte zuerst Ihre Mischung einstellen")); return; }
     track("share_click", { method: "copy_result" });
     var text = shareText(r);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        toast("Result copied — paste it anywhere");
-      }, function () { toast("Copy failed — select the result text manually"); });
-    } else toast("Copy not supported in this browser");
+        toast(T("Result copied — paste it anywhere", "Ergebnis kopiert — überall einfügbar"));
+      }, function () { toast(T("Copy failed — select the result text manually", "Kopieren fehlgeschlagen — Text bitte manuell markieren")); });
+    } else toast(T("Copy not supported in this browser", "Kopieren wird in diesem Browser nicht unterstützt"));
   });
 
   function currentInput() {
@@ -589,12 +648,12 @@ function initCalculator() {
     var r = window.__result;
     if (!r || r.total === 0) {
       el("calculator").scrollIntoView({ behavior: "smooth" });
-      toast("Set your mix first");
+      toast(T("Set your mix first", "Bitte zuerst Ihre Mischung einstellen"));
       return;
     }
     track("sample_download");
     downloadHTML("myancientdna-sample-report.html", buildReportHTML(currentInput(), { sample: true }));
-    toast("Sample report downloaded");
+    toast(T("Sample report downloaded", "Beispielbericht heruntergeladen"));
   });
 
   /* Paid report: save inputs before Stripe, verify + unlock on return. */
@@ -604,7 +663,7 @@ function initCalculator() {
     if (!r || r.total === 0) {
       e.preventDefault();
       el("calculator").scrollIntoView({ behavior: "smooth" });
-      toast("Set your mix first");
+      toast(T("Set your mix first", "Bitte zuerst Ihre Mischung einstellen"));
       return;
     }
     track("buy_click", { value: 9.99, currency: "USD" });
@@ -668,7 +727,7 @@ function initCalculator() {
         var regen = el("regenBtn");
         regen.classList.remove("hidden");
         regen.onclick = function () {
-          if (!window.__result || window.__result.total === 0) { toast("Set your mix first"); return; }
+          if (!window.__result || window.__result.total === 0) { toast(T("Set your mix first", "Bitte zuerst Ihre Mischung einstellen")); return; }
           regen.classList.add("hidden");
           unlockReport(currentInput());
         };
