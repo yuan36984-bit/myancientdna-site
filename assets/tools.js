@@ -131,6 +131,23 @@ function computeLayers(mix) {
   return { total: total, comp: comp, parts: parts };
 }
 function fmtPct(x) { return (x < 10 ? x.toFixed(1) : String(Math.round(x))) + "%"; }
+/* Share-link encoding: "german:50,irish:30,italian:20" */
+function encodeMix(mix) {
+  return ANCESTRIES.filter(function (a) { return (mix[a.id] || 0) > 0; })
+    .map(function (a) { return a.id + ":" + Math.round(mix[a.id]); }).join(",");
+}
+function decodeMix(str) {
+  if (!str) return null;
+  var mix = {}, found = false;
+  String(str).split(",").forEach(function (part) {
+    var kv = part.split(":");
+    var id = (kv[0] || "").trim().toLowerCase(), val = Number(kv[1]);
+    ANCESTRIES.forEach(function (a) {
+      if (a.id === id && isFinite(val) && val > 0) { mix[id] = Math.min(100, val); found = true; }
+    });
+  });
+  return found ? mix : null;
+}
 function lookupHap(raw) {
   var q = String(raw || "").toUpperCase().replace(/\s+/g, "");
   if (!q) return null;
@@ -286,7 +303,7 @@ function buildPosterHTML(input) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { ANCESTRIES: ANCESTRIES, COMPONENTS: COMPONENTS, HAPS: HAPS,
     computeLayers: computeLayers, lookupHap: lookupHap, recommend: recommend, fmtPct: fmtPct,
-    parseMixText: parseMixText, buildReportHTML: buildReportHTML, buildPosterHTML: buildPosterHTML };
+    parseMixText: parseMixText, encodeMix: encodeMix, decodeMix: decodeMix, buildReportHTML: buildReportHTML, buildPosterHTML: buildPosterHTML };
   return;
 }
 
@@ -300,11 +317,18 @@ function toast(msg) {
   toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
 }
 
+/* GA4 events (no-op if gtag is blocked/absent). No personal data sent. */
+function track(name, params) {
+  try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {}
+}
+
 /* Calculator + paid report */
 var currentHapKey = "R1B";
 function initCalculator() {
   var grid = el("sliderGrid"); if (!grid) return;
-  var mix = { german: 50, irish: 30, italian: 20 };
+  var urlMix = decodeMix(new URLSearchParams(window.location.search).get("mix"));
+  var mix = urlMix || { german: 50, irish: 30, italian: 20 };
+  var started = false, resultTracked = false;
   ANCESTRIES.forEach(function (a) {
     var row = document.createElement("div"); row.className = "slider-row";
     var label = a.name + (a.note ? "*" : "");
@@ -314,7 +338,9 @@ function initCalculator() {
       (mix[a.id] || 0) + '">';
     grid.appendChild(row);
     row.querySelector("input").addEventListener("input", function (e) {
-      mix[a.id] = Number(e.target.value); render();
+      mix[a.id] = Number(e.target.value);
+      if (!started) { started = true; track("calculator_start", { method: "slider" }); }
+      render();
     });
   });
   function setMix(m) {
@@ -332,6 +358,7 @@ function initCalculator() {
       else if (p === "irish") setMix({ irish: 100 });
       else if (p === "med") setMix({ italian: 50, greek: 30, french: 20 });
       else setMix({});
+      if (p !== "clear" && !started) { started = true; track("calculator_start", { method: "preset" }); }
     });
   });
   var nameInput = el("coverName");
@@ -392,6 +419,11 @@ function initCalculator() {
           p.text + '</p><a href="' + p.href + '">' + p.link + "</a></div>";
       }).join("");
     }
+    syncShare(r);
+    if (r.total > 0 && started && !resultTracked) {
+      resultTracked = true;
+      track("calculator_result", { top_layer: COMPONENTS[r.comp.indexOf(Math.max.apply(null, r.comp))].id });
+    }
     renderReport(r);
     window.__mix = mix; window.__result = r;
   }
@@ -418,17 +450,92 @@ function initCalculator() {
       ". Change the sliders or the haplogroup above and the preview follows.";
   }
 
+  function shareURL() {
+    return "https://myancientdna.com/ancient-ancestry-calculator?mix=" + encodeMix(mix);
+  }
+  function shareText(r) {
+    var lines = ["My ancient ancestry estimate (educational, from population averages):",
+      "Modern mix: " + r.parts.map(function (p) { return p.pct + "% " + p.name; }).join(", ")];
+    COMPONENTS.forEach(function (c, i) {
+      if (r.comp[i] >= 0.5) lines.push(c.name + ": " + Math.round(r.comp[i]) + "%");
+    });
+    lines.push("Try it free, no DNA upload: " + shareURL());
+    return lines.join("\n");
+  }
+  function syncShare(r) {
+    /* Keep the address bar shareable, but never clobber a Stripe return. */
+    if (r.total > 0 && !new URLSearchParams(window.location.search).get("session_id")) {
+      try { history.replaceState(null, "", "?mix=" + encodeMix(mix)); } catch (e) {}
+    }
+    var wa = el("waShare"), x = el("xShare");
+    if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(shareText(r));
+    if (x) x.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText(r));
+  }
+  var shareLinkBtn = el("shareLinkBtn");
+  if (shareLinkBtn) shareLinkBtn.addEventListener("click", function () {
+    var r = window.__result;
+    if (!r || r.total === 0) { toast("Set your mix first"); return; }
+    track("share_click", { method: "copy_link" });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareURL()).then(function () {
+        toast("Share link copied — it opens with your mix");
+      }, function () { toast("Copy failed — copy the address bar instead"); });
+    } else toast("Copy the address bar — it already holds your mix");
+  });
+  ["waShare", "xShare"].forEach(function (id) {
+    var a = el(id);
+    if (a) a.addEventListener("click", function () {
+      track("share_click", { method: id === "waShare" ? "whatsapp" : "x" });
+    });
+  });
+  var cardBtn = el("cardBtn");
+  if (cardBtn) cardBtn.addEventListener("click", function () {
+    var r = window.__result;
+    if (!r || r.total === 0) { toast("Set your mix first"); return; }
+    track("share_click", { method: "result_card" });
+    var cv = document.createElement("canvas"); cv.width = 1200; cv.height = 630;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#17122b"; ctx.fillRect(0, 0, 1200, 630);
+    ctx.fillStyle = "#c9b8ff"; ctx.font = "600 26px Arial";
+    ctx.fillText("MYANCIENTDNA · ANCIENT ANCESTRY CALCULATOR", 64, 78);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 54px Georgia, serif";
+    ctx.fillText("My ancient layers", 64, 148);
+    ctx.font = "30px Arial"; ctx.fillStyle = "#d8d2ea";
+    ctx.fillText(r.parts.map(function (p) { return p.pct + "% " + p.name; }).join("  ·  "), 64, 200);
+    var x0 = 64, w = 1072;
+    COMPONENTS.forEach(function (c, i) {
+      var seg = w * r.comp[i] / 100;
+      ctx.fillStyle = LAYER_COLORS[i]; ctx.fillRect(x0, 240, seg, 54); x0 += seg;
+    });
+    var y = 362;
+    COMPONENTS.forEach(function (c, i) {
+      if (r.comp[i] < 0.5) return;
+      ctx.fillStyle = LAYER_COLORS[i]; ctx.fillRect(64, y - 24, 26, 26);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 34px Arial";
+      ctx.fillText(Math.round(r.comp[i]) + "%", 112, y);
+      ctx.font = "32px Arial"; ctx.fillText(c.name, 230, y);
+      y += 58;
+    });
+    ctx.fillStyle = "#a79fc4"; ctx.font = "26px Arial";
+    ctx.fillText("Educational estimate from population averages — not a DNA test.", 64, 556);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px Arial";
+    ctx.fillText("Try it free: myancientdna.com/ancient-ancestry-calculator", 64, 598);
+    cv.toBlob(function (blob) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "my-ancient-layers.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      toast("Result card downloaded");
+    }, "image/png");
+  });
+
   var copyBtn = el("copyBtn");
   if (copyBtn) copyBtn.addEventListener("click", function () {
     var r = window.__result;
     if (!r || r.total === 0) { toast("Set your mix first"); return; }
-    var lines = ["My ancient ancestry estimate (educational, from population averages):",
-      "Modern mix: " + r.parts.map(function (p) { return p.pct + "% " + p.name; }).join(", ")];
-    COMPONENTS.forEach(function (c, i) {
-      if (r.comp[i] >= 0.5) lines.push("• " + c.name + ": " + Math.round(r.comp[i]) + "%");
-    });
-    lines.push("Try it: Ancient Ancestry Calculator at myancientdna.com — no DNA upload, no sign-up.");
-    var text = lines.join("\n");
+    track("share_click", { method: "copy_result" });
+    var text = shareText(r);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
         toast("Result copied — paste it anywhere");
@@ -458,6 +565,7 @@ function initCalculator() {
       toast("Set your mix first");
       return;
     }
+    track("sample_download");
     downloadHTML("myancientdna-sample-report.html", buildReportHTML(currentInput(), { sample: true }));
     toast("Sample report downloaded");
   });
@@ -472,12 +580,14 @@ function initCalculator() {
       toast("Set your mix first");
       return;
     }
+    track("buy_click", { value: 9.99, currency: "USD" });
     try {
       localStorage.setItem("mad_report_inputs", JSON.stringify(currentInput()));
     } catch (err) { /* checkout custom fields are the fallback */ }
   });
 
   function unlockReport(input, note) {
+    track("report_unlocked");
     var panel = el("paymentPanel"), report = el("fullReport");
     el("paymentTitle").textContent = "Payment confirmed — your report is ready";
     el("paymentMsg").textContent = note ||
@@ -578,7 +688,7 @@ function initHaplogroup() {
       "not a percentage of your whole ancestry. Ages are approximate and debated; treat them as orders of magnitude, not birthdays.</p>";
   }
   input.addEventListener("input", function () {
-    if (input.value.trim()) show(lookupHap(input.value));
+    if (input.value.trim()) { show(lookupHap(input.value)); track("haplogroup_lookup"); }
   });
   show("R1B");
 }
@@ -599,6 +709,7 @@ function initQuiz() {
       "<p>Before you buy: read the <a href=\"/dna-ancestry-comparison\">side-by-side comparison</a> and check " +
       "current prices and regional availability on the provider's own site — both change often.</p>" +
       "<p><a href=\"/ancient-origins-hub-guide\">Where ancient-origins results live in your account →</a></p>";
+    track("quiz_result", { pick: r.name });
     box.classList.remove("hidden");
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
