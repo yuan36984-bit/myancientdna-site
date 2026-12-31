@@ -1,7 +1,7 @@
 /* MyAncientDNA free tools. All computation happens in the visitor's browser;
    nothing is uploaded. Data: Global25 four-source national averages
    (WHG / Barcin Neolithic / Yamnaya Samara / Ganj Dareh Neolithic) as
-   published in exploreyourdna.com's 40-country table. English and Scottish
+   published in exploreyourdna.com's 40-country table. English, Scottish and Welsh
    share the UK average in this model. Percentages are educational estimates
    from population averages, not personal DNA results. */
 (function () {
@@ -10,14 +10,26 @@
 /* v = [Western hunter-gatherers, Anatolian first farmers,
         Bronze Age steppe herders, Iranian Neolithic (Zagros)] in % */
 var ANCESTRIES = [
-  { id: "german",   name: "German",   v: [13.3, 40.2, 46.4, 0] },
-  { id: "irish",    name: "Irish",    v: [14.0, 36.0, 50.1, 0] },
-  { id: "italian",  name: "Italian",  v: [3.4, 61.8, 30.4, 4.5] },
-  { id: "french",   name: "French",   v: [12.0, 48.6, 39.4, 0] },
-  { id: "english",  name: "English",  v: [14.2, 38.7, 47.0, 0], note: "UK average" },
-  { id: "scottish", name: "Scottish", v: [14.2, 38.7, 47.0, 0], note: "UK average" },
-  { id: "polish",   name: "Polish",   v: [16.1, 33.0, 50.9, 0] },
-  { id: "greek",    name: "Greek",    v: [0.7, 60.6, 30.9, 7.9] }
+  { id: "english", name: "English", group: "British & Irish", v: [14.2, 38.7, 47.0, 0], samples: 107, dist: 0.044, note: "UK average" },
+  { id: "scottish", name: "Scottish", group: "British & Irish", v: [14.2, 38.7, 47.0, 0], samples: 107, dist: 0.044, note: "UK average" },
+  { id: "welsh", name: "Welsh", group: "British & Irish", v: [14.2, 38.7, 47.0, 0], samples: 107, dist: 0.044, note: "UK average" },
+  { id: "irish", name: "Irish", group: "British & Irish", v: [14.0, 36.0, 50.1, 0], samples: 106, dist: 0.049 },
+  { id: "german", name: "German", group: "Western Europe", v: [13.3, 40.2, 46.4, 0], samples: 113, dist: 0.039 },
+  { id: "french", name: "French", group: "Western Europe", v: [12.0, 48.6, 39.4, 0], samples: 64, dist: 0.033 },
+  { id: "dutch", name: "Dutch", group: "Western Europe", v: [13.9, 38.1, 48.0, 0], samples: 167, dist: 0.043 },
+  { id: "belgian", name: "Belgian", group: "Western Europe", v: [12.2, 44.7, 43.1, 0], samples: 311, dist: 0.037 },
+  { id: "austrian", name: "Austrian", group: "Western Europe", v: [12.1, 42.3, 45.6, 0], samples: 18, dist: 0.034 },
+  { id: "italian", name: "Italian", group: "Southern Europe", v: [3.4, 61.8, 30.4, 4.5], samples: 700, dist: 0.021 },
+  { id: "spanish", name: "Spanish", group: "Southern Europe", v: [13.2, 57.1, 29.7, 0], samples: 300, dist: 0.037 },
+  { id: "portuguese", name: "Portuguese", group: "Southern Europe", v: [11.3, 57.6, 31.1, 0], samples: 54, dist: 0.040 },
+  { id: "greek", name: "Greek", group: "Southern Europe", v: [0.7, 60.6, 30.9, 7.9], samples: 528, dist: 0.025 },
+  { id: "norwegian", name: "Norwegian", group: "Northern Europe", v: [15.9, 33.7, 50.4, 0], samples: 49, dist: 0.045 },
+  { id: "swedish", name: "Swedish", group: "Northern Europe", v: [16.7, 32.1, 51.2, 0], samples: 114, dist: 0.046 },
+  { id: "danish", name: "Danish", group: "Northern Europe", v: [15.3, 35.1, 49.6, 0], samples: 87, dist: 0.046 },
+  { id: "polish", name: "Polish", group: "Eastern Europe", v: [16.1, 33.0, 50.9, 0], samples: 68, dist: 0.060 },
+  { id: "czech", name: "Czech", group: "Eastern Europe", v: [13.9, 37.7, 48.4, 0], samples: 175, dist: 0.046 },
+  { id: "hungarian", name: "Hungarian", group: "Eastern Europe", v: [11.6, 40.5, 47.9, 0], samples: 23, dist: 0.041 },
+  { id: "ukrainian", name: "Ukrainian", group: "Eastern Europe", v: [14.8, 33.5, 51.7, 0], samples: 135, dist: 0.062, note: "poor fit" }
 ];
 
 var COMPONENTS = [
@@ -207,7 +219,8 @@ function parseMixText(text) {
 var COUNTRY_GUIDES = { german: "/german-dna-ancestry", irish: "/irish-dna-ancestry",
   italian: "/italian-dna-ancestry", french: "/french-dna-ancestry",
   english: "/english-dna-ancestry", scottish: "/scottish-dna-ancestry",
-  polish: "/polish-dna-ancestry", greek: "/greek-dna-ancestry" };
+  polish: "/polish-dna-ancestry", greek: "/greek-dna-ancestry",
+  norwegian: "/norwegian-dna-ancestry" };
 var LAYER_COLORS = ["#4a7a5c", "#c98a2d", "#9c3d2e", "#5b5f97"];
 
 /* Full report as a standalone printable HTML document (also used for the
@@ -250,8 +263,9 @@ function buildReportHTML(input, opts) {
       }).join(" · ");
       return "<h3>" + a.name + " (" + Math.round((input.mix[a.id] / r.total) * 100) + "% of your mix)</h3>" +
         "<p>The " + a.name + " average in this model: " + rows + "." +
-        (a.note ? " English and Scottish share the UK average here." : "") +
-        ' <a href="https://myancientdna.com' + COUNTRY_GUIDES[a.id] + '">Read the ' + a.name + " ancestry guide →</a></p>";
+        (a.note === "UK average" ? " English, Scottish and Welsh share the UK average here." : "") +
+        (a.note === "poor fit" ? " This average fits the four-source model less well than most (distance 0.062), so treat it as rougher than the others." : "") +
+        (COUNTRY_GUIDES[a.id] ? ' <a href="https://myancientdna.com' + COUNTRY_GUIDES[a.id] + '">Read the ' + a.name + " ancestry guide →</a>" : "") + "</p>";
     }).join("");
   var hapChapter = hap
     ? "<h2>Chapter 5 · Your haplogroup: " + hap.name + "</h2>" +
@@ -274,7 +288,7 @@ function buildReportHTML(input, opts) {
     "<h2>Chapter 4 · Your modern ancestries, country by country</h2>" + countries +
     hapChapter +
     "<h2>Method, sources and limits</h2>" +
-    "<p>Each modern ancestry is a Global25 four-source national average — Western hunter-gatherers (WHG), Barcin Neolithic farmers, Yamnaya Samara steppe herders, and Ganj Dareh Neolithic — as published in exploreyourdna.com's 40-country table, blended in the proportions you entered and re-balanced to 100%. English and Scottish share the UK average in this model. National averages hide regional variation, the four-source model cannot see later movements (Viking-Age Scandinavian, Imperial Roman, medieval Slavic) as separate layers, and because no DNA is analysed this report can never say what you personally inherited.</p>" +
+    "<p>Each modern ancestry is a Global25 four-source national average — Western hunter-gatherers (WHG), Barcin Neolithic farmers, Yamnaya Samara steppe herders, and Ganj Dareh Neolithic — as published in exploreyourdna.com's 40-country table, blended in the proportions you entered and re-balanced to 100%. English, Scottish and Welsh share the UK average in this model (the source combines English, Scottish and Welsh samples). National averages hide regional variation, the four-source model cannot see later movements (Viking-Age Scandinavian, Imperial Roman, medieval Slavic) as separate layers, and because no DNA is analysed this report can never say what you personally inherited.</p>" +
     "<h2>What to do next</h2>" +
     "<p>To compare your own genome with ancient samples, start with the <a href=\"https://myancientdna.com/which-dna-test\">which DNA test quiz</a> and <a href=\"https://myancientdna.com/what-is-ancient-dna\">how ancient DNA testing works</a>. If you already have results, our <a href=\"https://myancientdna.com/ancient-origins-hub-guide\">ancient-origins hub guide</a> shows where they live in your account.</p>" +
     poster +
@@ -329,14 +343,26 @@ function initCalculator() {
   var urlMix = decodeMix(new URLSearchParams(window.location.search).get("mix"));
   var mix = urlMix || { german: 50, irish: 30, italian: 20 };
   var started = false, resultTracked = false;
+  var groups = {};
   ANCESTRIES.forEach(function (a) {
+    var g = groups[a.group];
+    if (!g) {
+      var det = document.createElement("details");
+      det.className = "slider-group";
+      if (a.group === "British & Irish" || a.group === "Western Europe") det.open = true;
+      det.innerHTML = "<summary>" + a.group + "</summary>";
+      var inner = document.createElement("div"); inner.className = "slider-group-body";
+      det.appendChild(inner); grid.appendChild(det);
+      g = groups[a.group] = { det: det, body: inner };
+    }
+    if ((mix[a.id] || 0) > 0) g.det.open = true;
     var row = document.createElement("div"); row.className = "slider-row";
-    var label = a.name + (a.note ? "*" : "");
+    var label = a.name + (a.note === "UK average" ? "*" : a.note === "poor fit" ? "†" : "");
     row.innerHTML = '<label for="sl-' + a.id + '"><span>' + label +
       '</span><output id="out-' + a.id + '">0%</output></label>' +
       '<input type="range" id="sl-' + a.id + '" min="0" max="100" step="5" value="' +
       (mix[a.id] || 0) + '">';
-    grid.appendChild(row);
+    g.body.appendChild(row);
     row.querySelector("input").addEventListener("input", function (e) {
       mix[a.id] = Number(e.target.value);
       if (!started) { started = true; track("calculator_start", { method: "slider" }); }
@@ -348,6 +374,7 @@ function initCalculator() {
     ANCESTRIES.forEach(function (a) {
       mix[a.id] = m[a.id] || 0;
       el("sl-" + a.id).value = mix[a.id];
+      if (mix[a.id] > 0 && groups[a.group]) groups[a.group].det.open = true;
     });
     render();
   }
@@ -409,7 +436,7 @@ function initCalculator() {
         " — " + Math.round(r.comp[top]) + "% of this mix traces to " +
         COMPONENTS[top].era.split("·")[0].trim().toLowerCase() + " peoples.";
       note.textContent = "Your sliders add up to " + r.total +
-        "% — re-balanced to 100% for the result. * English and Scottish use the UK average in this model.";
+        "% — re-balanced to 100% for the result. * English, Scottish and Welsh use the UK average in this model. † Ukrainian fits the model less well — treat as rougher.";
       el("layerBar").innerHTML = barHTML(r.comp); applyBar(el("layerBar"));
       el("layerRows").innerHTML = rowsHTML(r.comp, true);
       var pops = POPS.slice().sort(function (x, y) { return r.comp[y.comp] - r.comp[x.comp]; });

@@ -5,17 +5,17 @@
 <script defer src="https://www.pvuv.ai/f.js" data-site="SinFhih4" data-api="https://in.pvuv.ai"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ancient Ancestry Calculator — Free, No DNA Upload | My Ancient DNA</title>
-<meta name="description" content="Free ancient ancestry calculator: enter your modern ancestry mix (German, Irish, Italian and more) and see your hunter-gatherer, first farmer, steppe and Iranian Neolithic layers. Educational estimate — no DNA upload, no sign-up.">
+<meta name="description" content="Free ancient ancestry calculator: enter your modern ancestry mix (20 European ancestries — German, Irish, Italian, Spanish and more) and see your hunter-gatherer, first farmer, steppe and Iranian Neolithic layers. Educational estimate — no DNA upload, no sign-up.">
 <link rel="canonical" href="https://myancientdna.com/ancient-ancestry-calculator">
 <meta property="og:title" content="Ancient Ancestry Calculator — Free, No DNA Upload">
-<meta property="og:description" content="Free ancient ancestry calculator: enter your modern ancestry mix (German, Irish, Italian and more) and see your hunter-gatherer, first farmer, steppe and Iranian Neolithic layers. Educational estimate — no DNA upload, no sign-up.">
+<meta property="og:description" content="Free ancient ancestry calculator: enter your modern ancestry mix (20 European ancestries — German, Irish, Italian, Spanish and more) and see your hunter-gatherer, first farmer, steppe and Iranian Neolithic layers. Educational estimate — no DNA upload, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://myancientdna.com/ancient-ancestry-calculator">
 <meta property="og:image" content="https://myancientdna.com/assets/dna-double-helix.png">
 <meta property="og:site_name" content="My Ancient DNA">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ancient Ancestry Calculator — Free, No DNA Upload">
-<meta name="twitter:description" content="Free ancient ancestry calculator: enter your modern ancestry mix (German, Irish, Italian and more) and see your hunter-gatherer, first farmer, steppe and Iranian Neolithic layers. Educational estimate — no DNA upload, no sign-up.">
+<meta name="twitter:description" content="Free ancient ancestry calculator: enter your modern ancestry mix (20 European ancestries — German, Irish, Italian, Spanish and more) and see your hunter-gatherer, first farmer, steppe and Iranian Neolithic layers. Educational estimate — no DNA upload, no sign-up.">
 <meta name="twitter:image" content="https://myancientdna.com/assets/dna-double-helix.png">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/assets/tools.css">
@@ -52,7 +52,7 @@
 "mainEntity": [
 { "@type": "Question", "name": "Is this a DNA test?", "acceptedAnswer": { "@type": "Answer", "text": "No. Nothing is sampled and no DNA is analysed. The calculator and the report are educational tools built from the modern ancestry mix you enter, blended from published population averages. If you want your own genome compared to ancient samples, take our which DNA test quiz to pick a testing company first." } },
 { "@type": "Question", "name": "How accurate are the percentages?", "acceptedAnswer": { "@type": "Answer", "text": "They are population-average estimates, not a reading of your genome. Two people with the same German/Irish/Italian mix on paper can have noticeably different ancient-layer proportions in their actual DNA. Treat the result as the expected profile for that mix, and expect your own genome to differ — sometimes by a lot." } },
-{ "@type": "Question", "name": "Where do the numbers come from?", "acceptedAnswer": { "@type": "Answer", "text": "Each modern ancestry uses a Global25 four-source national average (Western hunter-gatherers, Barcin Neolithic farmers, Yamnaya Samara steppe herders, Ganj Dareh Neolithic) as published in exploreyourdna.com's 40-country table. Your result is those averages blended in the proportions you set. English and Scottish share the UK average in this model, which is why their rows are identical." } },
+{ "@type": "Question", "name": "Where do the numbers come from?", "acceptedAnswer": { "@type": "Answer", "text": "Each modern ancestry uses a Global25 four-source national average (Western hunter-gatherers, Barcin Neolithic farmers, Yamnaya Samara steppe herders, Ganj Dareh Neolithic) as published in exploreyourdna.com's 40-country table. Your result is those averages blended in the proportions you set. English, Scottish and Welsh share the UK average in this model, which is why their rows are identical." } },
 { "@type": "Question", "name": "What do I need to provide for the report?", "acceptedAnswer": { "@type": "Answer", "text": "Your ancestry mix from the calculator (for example German 50%, Irish 30%, Italian 20%). A haplogroup and a name for the cover are optional. You can use percentages from a DNA test, family history, or your best estimate." } },
 { "@type": "Question", "name": "How and when is the report delivered?", "acceptedAnswer": { "@type": "Answer", "text": "Instantly, right here: after payment you are returned to this page and your full report unlocks for download and printing (save as PDF), including the printable one-page poster. If the download fails or the file is broken, you get a full refund." } },
 { "@type": "Question", "name": "Can I buy the report as a gift?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — put the recipient's name on the cover and enter their ancestry mix. After payment the report downloads instantly on this page; print the poster page and frame it." } }
@@ -263,26 +263,38 @@
 <h2>Method, sources and limits</h2>
 <p>Each modern ancestry in the calculator is a <strong>Global25 four-source national average</strong> — Western hunter-gatherers (WHG), Barcin Neolithic farmers, Yamnaya Samara steppe herders, and Ganj Dareh Neolithic — as published in exploreyourdna.com's 40-country table. Your result is those averages blended in the proportions you set with the sliders, re-balanced to 100%. The table below is the exact data the calculator uses.</p>
 <table class="data-table">
-<thead><tr><th>Modern ancestry</th><th>Hunter-gatherers</th><th>First farmers</th><th>Steppe herders</th><th>Iranian Neolithic</th></tr></thead>
+<thead><tr><th>Modern ancestry</th><th>Hunter-gatherers</th><th>First farmers</th><th>Steppe herders</th><th>Iranian Neolithic</th><th>Samples</th><th>Fit distance</th></tr></thead>
 <tbody>
-<tr><td>German</td><td>13.3%</td><td>40.2%</td><td>46.4%</td><td>0.0%</td></tr>
-<tr><td>Irish</td><td>14.0%</td><td>36.0%</td><td>50.1%</td><td>0.0%</td></tr>
-<tr><td>Italian</td><td>3.4%</td><td>61.8%</td><td>30.4%</td><td>4.5%</td></tr>
-<tr><td>French</td><td>12.0%</td><td>48.6%</td><td>39.4%</td><td>0.0%</td></tr>
-<tr><td>English*</td><td>14.2%</td><td>38.7%</td><td>47.0%</td><td>0.0%</td></tr>
-<tr><td>Scottish*</td><td>14.2%</td><td>38.7%</td><td>47.0%</td><td>0.0%</td></tr>
-<tr><td>Polish</td><td>16.1%</td><td>33.0%</td><td>50.9%</td><td>0.0%</td></tr>
-<tr><td>Greek</td><td>0.7%</td><td>60.6%</td><td>30.9%</td><td>7.9%</td></tr>
+<tr><td>English*</td><td>14.2%</td><td>38.7%</td><td>47.0%</td><td>0.0%</td><td>107</td><td>0.044</td></tr>
+<tr><td>Scottish*</td><td>14.2%</td><td>38.7%</td><td>47.0%</td><td>0.0%</td><td>107</td><td>0.044</td></tr>
+<tr><td>Welsh*</td><td>14.2%</td><td>38.7%</td><td>47.0%</td><td>0.0%</td><td>107</td><td>0.044</td></tr>
+<tr><td>Irish</td><td>14.0%</td><td>36.0%</td><td>50.1%</td><td>0.0%</td><td>106</td><td>0.049</td></tr>
+<tr><td>German</td><td>13.3%</td><td>40.2%</td><td>46.4%</td><td>0.0%</td><td>113</td><td>0.039</td></tr>
+<tr><td>French</td><td>12.0%</td><td>48.6%</td><td>39.4%</td><td>0.0%</td><td>64</td><td>0.033</td></tr>
+<tr><td>Dutch</td><td>13.9%</td><td>38.1%</td><td>48.0%</td><td>0.0%</td><td>167</td><td>0.043</td></tr>
+<tr><td>Belgian</td><td>12.2%</td><td>44.7%</td><td>43.1%</td><td>0.0%</td><td>311</td><td>0.037</td></tr>
+<tr><td>Austrian</td><td>12.1%</td><td>42.3%</td><td>45.6%</td><td>0.0%</td><td>18</td><td>0.034</td></tr>
+<tr><td>Italian</td><td>3.4%</td><td>61.8%</td><td>30.4%</td><td>4.5%</td><td>700</td><td>0.021</td></tr>
+<tr><td>Spanish</td><td>13.2%</td><td>57.1%</td><td>29.7%</td><td>0.0%</td><td>300</td><td>0.037</td></tr>
+<tr><td>Portuguese</td><td>11.3%</td><td>57.6%</td><td>31.1%</td><td>0.0%</td><td>54</td><td>0.040</td></tr>
+<tr><td>Greek</td><td>0.7%</td><td>60.6%</td><td>30.9%</td><td>7.9%</td><td>528</td><td>0.025</td></tr>
+<tr><td>Norwegian</td><td>15.9%</td><td>33.7%</td><td>50.4%</td><td>0.0%</td><td>49</td><td>0.045</td></tr>
+<tr><td>Swedish</td><td>16.7%</td><td>32.1%</td><td>51.2%</td><td>0.0%</td><td>114</td><td>0.046</td></tr>
+<tr><td>Danish</td><td>15.3%</td><td>35.1%</td><td>49.6%</td><td>0.0%</td><td>87</td><td>0.046</td></tr>
+<tr><td>Polish</td><td>16.1%</td><td>33.0%</td><td>50.9%</td><td>0.0%</td><td>68</td><td>0.060</td></tr>
+<tr><td>Czech</td><td>13.9%</td><td>37.7%</td><td>48.4%</td><td>0.0%</td><td>175</td><td>0.046</td></tr>
+<tr><td>Hungarian</td><td>11.6%</td><td>40.5%</td><td>47.9%</td><td>0.0%</td><td>23</td><td>0.041</td></tr>
+<tr><td>Ukrainian†</td><td>14.8%</td><td>33.5%</td><td>51.7%</td><td>0.0%</td><td>135</td><td>0.062</td></tr>
 </tbody>
 </table>
-<p class="tool-note">* English and Scottish share the UK average in this model. Rows may sum to 99.9–100.1% due to rounding in the source.</p>
+<p class="tool-note">* English, Scottish and Welsh share the UK average in this model (the source combines English, Scottish and Welsh samples, weighted by population; samples and distance shown are the UK row's). † Ukrainian fits the four-source model less well than the rest (distance 0.062, above the source's 0.060 poor-fit line — eastern hunter-gatherer ancestry is folded into the steppe column), so treat it as rougher. Samples = individuals behind the national average; fit distance = how closely the model matches that average (lower is better). Rows may sum to 99.9–100.1% due to rounding in the source.</p>
 <p><strong>Limits to keep in mind.</strong> National averages hide regional variation — a Sicilian and a Piedmontese profile are both "Italian" here, and real genomes vary around any average. The four-source model is a simplification: it cannot see later movements such as Viking-Age Scandinavian, Imperial Roman, or medieval Slavic ancestry as separate layers. And because no DNA is analysed, this can never tell you what <em>you</em> personally inherited — for that, see <a href="/what-is-ancient-dna">how ancient DNA testing works</a> or take the <a href="/which-dna-test">which DNA test quiz</a>.</p>
 <p>Want the story behind each layer? Start with <a href="/bronze-age-steppe-dna">Bronze Age Steppe ancestry</a>, <a href="/early-european-farmer-dna">early European farmers</a>, <a href="/hunter-gatherer-dna">hunter-gatherer DNA</a>, or the <a href="/ancient-dna-glossary">ancient DNA glossary</a>. Country guides: <a href="/german-dna-ancestry">German</a>, <a href="/irish-dna-ancestry">Irish</a>, <a href="/italian-dna-ancestry">Italian</a>, <a href="/french-dna-ancestry">French</a>, <a href="/english-dna-ancestry">English</a>, <a href="/scottish-dna-ancestry">Scottish</a>, <a href="/polish-dna-ancestry">Polish</a>, <a href="/greek-dna-ancestry">Greek</a>.</p>
 
 <h2>Frequently asked questions</h2>
 <details class="faq-item"><summary><h3>Is this a DNA test?</h3></summary><p>No. Nothing is sampled and no DNA is analysed. The calculator and the report are educational tools built from the modern ancestry mix you enter, blended from published population averages. If you want your own genome compared to ancient samples, take our <a href="/which-dna-test">which DNA test quiz</a> to pick a testing company first.</p></details>
 <details class="faq-item"><summary><h3>How accurate are the percentages?</h3></summary><p>They are population-average estimates, not a reading of your genome. Two people with the same German/Irish/Italian mix on paper can have noticeably different ancient-layer proportions in their actual DNA. Treat the result as the expected profile for that mix, and expect your own genome to differ — sometimes by a lot.</p></details>
-<details class="faq-item"><summary><h3>Where do the numbers come from?</h3></summary><p>Each modern ancestry uses a Global25 four-source national average (Western hunter-gatherers, Barcin Neolithic farmers, Yamnaya Samara steppe herders, Ganj Dareh Neolithic) as published in exploreyourdna.com's 40-country table. Your result is those averages blended in the proportions you set. English and Scottish share the UK average in this model, which is why their rows are identical.</p></details>
+<details class="faq-item"><summary><h3>Where do the numbers come from?</h3></summary><p>Each modern ancestry uses a Global25 four-source national average (Western hunter-gatherers, Barcin Neolithic farmers, Yamnaya Samara steppe herders, Ganj Dareh Neolithic) as published in exploreyourdna.com's 40-country table. Your result is those averages blended in the proportions you set. English, Scottish and Welsh share the UK average in this model, which is why their rows are identical.</p></details>
 <details class="faq-item"><summary><h3>What do I need to provide for the report?</h3></summary><p>Your ancestry mix from the calculator (for example German 50%, Irish 30%, Italian 20%). A haplogroup and a name for the cover are optional. You can use percentages from a DNA test, family history, or your best estimate.</p></details>
 <details class="faq-item"><summary><h3>How and when is the report delivered?</h3></summary><p>Instantly, right here: after payment you are returned to this page and your full report unlocks for download and printing (save as PDF), including the printable one-page poster. If the download fails or the file is broken, you get a full refund.</p></details>
 <details class="faq-item"><summary><h3>Can I buy the report as a gift?</h3></summary><p>Yes — put the recipient's name on the cover and enter their ancestry mix. After payment the report downloads instantly on this page; print the poster page and frame it.</p></details>

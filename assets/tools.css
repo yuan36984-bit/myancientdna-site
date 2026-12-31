@@ -97,3 +97,9 @@
   .calc-col-result { position:static; }
   .calc-head h1 { font-size:1.55rem; }
 }
+
+/* Grouped ancestry sliders (20 ancestries) */
+.calc-big .slider-grid { display:block; }
+.slider-group { border-top:1px solid var(--color-border,#ddd6f3); padding:10px 0 4px; }
+.slider-group summary { cursor:pointer; font-family:"Helvetica Neue",Arial,sans-serif; font-weight:700; font-size:1rem; padding:6px 0; }
+.slider-group-body { display:grid; gap:18px; padding:10px 0 14px; }
